@@ -1,12 +1,12 @@
 # Gym
 
-Reference-only routine page for Vincent's phone, plus a training Plan page (`#plan`) for the MB Race and a race calendar (`#races`). No logging and no backend, by choice.
+Vincent's training hub for his phone: five tabs in a bottom bar, Today (`#today`, the default: today's session, the week, a progress glance, the latest review), Plan (`#plan`), Progress (`#progress`), Routines (`#routines`, the routine library with its place filter; a routine opens at `#<id>`) and Races (`#races`). No logging and no backend, by choice: everything is read from the JSON files.
 
 - Places live in `places[]` (`id`, `name`, `hue`, `equipment[]`): the kit Vincent has said is there, in his words. `hue` is one of blue, orange, red, teal, green, pink (unused ones first) and colours that place's pill everywhere. That list is the source of truth when writing a routine for a place: use only what's on it. When he mentions new kit or a new place, update or add the entry. Never invent kit for a place he hasn't described.
 - Each routine has `places: [ids]`; omit it for routines that work anywhere (mobility). The page filters by place.
 - `plan: true` stamps a routine as part of the training plan: it gets an MB Race pill and sorts first. Keep the stamp on the strength sessions the plan's `S` points to.
 - Place-specific variants are separate routines, not a toggle. Name a routine for what it is ("Home strength", "Water-jug circuit"), never by place: the place pill shows where. Keep the squat, hinge, pull and core intent when substituting exercises, and say in `notes` when the kit can't cover one of them.
-- The home screen is a grid of routine tiles with a place filter; a tile shows the name, the first two `stats` values and the place pills. Every routine needs `equipment` (what this routine uses) and three `stats` tiles. Put per-item cues that change the exercise (single-leg version, tempo, which dumbbell) in the item's `note`: it shows without opening the card.
+- The Routines tab is a grid of routine tiles with a place filter; a tile shows the name, the first two `stats` values and the place pills. Every routine needs `equipment` (what this routine uses) and three `stats` tiles. Put per-item cues that change the exercise (single-leg version, tempo, which dumbbell) in the item's `note`: it shows without opening the card.
 - Each exercise card links to a YouTube search for `"<name> exercise"`. Set `yt` on an exercise to a better query when the name is ambiguous, or `yt: false` to hide the link (rides).
 - Content changes go in `public/routines.json` only. Reuse existing exercise ids before adding new ones. Every `ex` in a routine must exist in `exercises`.
 - Bump `updated` on any content change. Bump `VERSION` in `public/sw.js` on any change to app files.
@@ -16,7 +16,8 @@ Reference-only routine page for Vincent's phone, plus a training Plan page (`#pl
 
 ## Training plan
 
-- `public/plan.json` holds the plan: `race`, `ftp`, `rules[]`, `sessions{}` (library; targets in %FTP, the page adds watts), `weeks[]` (Monday `start`, `phase`, `type` flex/build/recovery/taper/race, `focus`, `hours`, `sessions[]` of `{s, note?, min?}`, optional `adjusted`), `reports[]`.
+- `public/plan.json` holds the plan: `race`, `ftp`, `metrics`, `rules[]`, `sessions{}` (library; targets in %FTP, the page adds watts; the target `"benchmark"` means the fixed benchmark wattage), `weeks[]` (Monday `start`, `phase`, `type` flex/build/recovery/taper/race, `focus`, `hours`, `sessions[]` of `{s, note?, min?, day?}`, optional `adjusted`), `reports[]`.
+- `metrics` feeds the Progress tab: `benchmark` (fixed `watts`, never changed once set; `points[]` of HR over minutes 10–25 of each long tempo warm-up, plus drift), `ftp_tests[]` (only Kickr tests are `comparable`), `weeks[]` (hours, climbing, biggest ride). The Monday review fills it; the definitions are in `docs/weekly-review.md` and, for Vincent, in each card's "What this measures". Never estimate a value: leave a week out instead.
 - A scheduled task reviews the week every Monday and edits `plan.json` following `docs/weekly-review.md`. When Vincent asks for a plan change in chat, keep the same rules: change the coming weeks, never the taper or race week unless he asks, and name the reason in `adjusted`.
 - Bump `updated` in `plan.json` on any change. Validate with the command in `docs/weekly-review.md`.
 - Releases: tag `vX.Y` after pushing so joan-pi's auto-deploy picks it up.

@@ -16,7 +16,8 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
 3. Classify the week with R3: `done`, `partial` or `missed`.
 4. Check the quality session against R4 with the COROS lap data (target watts = %FTP × the FTP shown on the Dura; if that FTP isn't known, compare laps with each other and with the plan's watts on the page). If no power data exists, say so and don't apply R4.
 5. Apply the rules to the coming week, and only the coming week. Later weeks change only through R5, R6 or R13, which shift whole weeks. Respect R10, R11 and the never-move rule for taper and race week.
-6. If a new FTP shows up (a Strava ride named or described as an FTP test with a result, or Vincent wrote the number), set `ftp.watts` and `ftp.tested`.
+6. If a new FTP shows up (a Strava ride named or described as an FTP test with a result, or Vincent wrote the number), set `ftp.watts` and `ftp.tested`, and add the test to `metrics.ftp_tests`.
+   Then update the rest of `metrics` for the reviewed week (see "Progress metrics" below).
 7. Write the report into `reports[]`:
    ```json
    {
@@ -32,7 +33,7 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
    If the reviewed week isn't in `weeks[]` (before 2026-11-30, or after the race), change nothing and don't commit. Pre-season and holiday weeks (`type: "flex"`) get a report but are never judged harshly: classify them, note what was done, change nothing unless a rule clearly applies.
 8. If the coming week changed, set its `adjusted` to `{ "date": "<today>", "reason": "<one sentence naming the rule>" }` and edit its `sessions` (or `hours`, `notes`). Never invent a session id: only ids in `sessions{}`. An item can carry a `note` (shown on the card) and `min` (planned minutes).
 9. Write the coming week's `quote` (see below). Bump `updated` in `plan.json` to today.
-10. Put the coming week on the COROS calendar (see below). Do this even when step 1 found no reviewed week to report on, as long as the coming week is in the plan.
+10. Put the coming week on the COROS calendar (see below). Do this even when step 1 found no reviewed week to report on, as long as the coming week is in the plan. Write each coming-week session's day into its item as `day` (`"mon"` … `"sun"`): the day you scheduled it on, or for sessions you don't schedule (S, O, L, FTP), the day the defaults below give. The Today tab reads it.
 11. Validate (command below), commit as `Weekly review: week of <date>`, and push to `main`. Then push the next release tag (`vX.Y`, increment the minor version from the latest tag) so joan-pi deploys it. If the tag push is refused, don't retry or work around it: the commit on `main` is enough.
 
 ## COROS calendar
@@ -40,9 +41,40 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
 The trainer workouts live in Vincent's COROS library, named with the session code first ("T1 Threshold 2×15", "B1 Torque 5×6", "C1 Tempo 90′", "E Easy spin"). They use %FTP targets, which the COROS connector can't read or edit: never create, copy or update them, only schedule them.
 
 - `queryWorkoutLibrary` (cycling, custom), match each trainer session of the coming week by its code prefix, then `scheduleWorkout` on its day. Only T, AT, B, C, E and OPEN sessions; never FTP (built into the Dura), S, O, L, RECON or RACE.
-- Default days: quality session (T/AT) Tuesday, torque (B) or easy spin (E) Thursday, long tempo (C) Saturday. A second B/E in the same week goes on Friday. In a week with a long MTB ride (L), nothing on the weekend.
+- Default days: quality session (T/AT) Tuesday, torque (B) or easy spin (E) Thursday, long tempo (C) Saturday. A second B/E in the same week goes on Friday. In a week with a long MTB ride (L), nothing on the weekend. In a week with an FTP test, the test takes Tuesday and the quality session goes on Friday.
+- Days for sessions that aren't scheduled (only for their `day` field): FTP Tuesday, S Wednesday, L and O Saturday (O on Sunday when the week also has L), RECON Saturday. In race week: RACE on race day, the two OPEN sessions on the two days before, E on Tuesday.
 - `queryTrainingSchedule` for the coming week first: if a session is already there (scheduled by hand or by an earlier run), leave it. Scheduled workouts can't be moved or removed through the connector, so schedule only once the week's adjustments are final, and only the coming week.
 - If a session's code isn't in the library yet (later workouts get built as they come up), don't schedule it: add a `changes` line to the report saying "Build <code> <name> in COROS before <day>", so it shows on the plan page.
+
+## Progress metrics
+
+`metrics` feeds the Progress tab. Three series, updated for the reviewed week only, from Strava and COROS data, never estimated. If the data for one isn't there, leave it out for that week rather than guessing.
+
+**Weekly dose**: always, for every reviewed week in `weeks[]` (flex weeks too). Replace the entry if the week is already there.
+
+```json
+{ "week": "<reviewed week start>", "hours": 6.4, "climb_m": 1210, "long_km": 48.9, "long_climb_m": 889 }
+```
+
+- `hours`: moving time of every ride that week, trainer and outdoor (not walks, hikes or strength), one decimal.
+- `climb_m`: summed elevation gain of the outdoor rides.
+- `long_km` and `long_climb_m`: the longest outdoor ride's distance and the biggest single-ride elevation gain (they can come from different rides). `0` when there was no outdoor ride.
+
+**Benchmark ride**: the first 25′ of each long tempo session (C1, C2, C3) is ridden in ERG at `metrics.benchmark.watts`.
+
+- While `benchmark.watts` is `null`: when step 6 records the first FTP test done on the Kickr, set `watts` to 60% of it rounded to the nearest 5 W and `set` to today, and add a `changes` line: "Benchmark set to <W> W: put it as a Power target on the warm-up of C1 in COROS". Never change `watts` after that, even when FTP changes: the whole point is that it stays fixed.
+- For each C session ridden on the trainer in the reviewed week, read `get_activity_streams` (time, heart_rate, watts, full resolution). It counts only if power in minutes 10–25 stays within ±5 W of `benchmark.watts` for at least 90% of the samples and there is heart rate. If it doesn't count, add nothing and say why in the report's `done` line (no strap, wrong wattage, ERG off).
+- `hr`: mean heart rate over minutes 10–25, one decimal.
+- `drift`: mean HR over minutes 3–15 of the last tempo block divided by the same window of the first tempo block, minus one, in percent with one decimal. Tempo blocks are the 78–83% steps; use the COROS laps to find them. C3 has a single 60′ tempo block: compare its minutes 3–15 with minutes 48–60. Leave `drift` out if a tempo block was cut short.
+- `when`: `"morning"`, `"midday"` or `"evening"` from the start time. `note`: optional, general ("after a bad night", "hot room"), only from Vincent's own words.
+
+```json
+{ "date": "2027-01-09", "session": "C1", "watts": 155, "hr": 128.4, "drift": 5.2, "when": "evening" }
+```
+
+Append to `benchmark.points`, sorted by date.
+
+**FTP tests**: append each new test to `metrics.ftp_tests` as `{ "date": "<test day>", "watts": 262, "label": "Kickr", "comparable": true }`. Only tests on the Kickr are `comparable`.
 
 ## The weekly quote
 
@@ -67,5 +99,5 @@ Example: "Pros have soigneurs. You have a bottle warmer and a 2×20. Same energy
 ## Validate
 
 ```sh
-node -e "const p=require('./public/plan.json');for(const w of p.weeks)for(const i of w.sessions)if(!p.sessions[i.s])throw i.s;for(const r of p.reports)if(!p.weeks.find(w=>w.start===r.week))throw r.week"
+node -e "const p=require('./public/plan.json'),D=['mon','tue','wed','thu','fri','sat','sun'],m=p.metrics;for(const w of p.weeks)for(const i of w.sessions){if(!p.sessions[i.s])throw i.s;if(i.day&&!D.includes(i.day))throw i.day}for(const r of p.reports)if(!p.weeks.find(w=>w.start===r.week))throw r.week;for(const x of m.weeks)if(!p.weeks.find(w=>w.start===x.week)||typeof x.hours!=='number')throw x.week;let t='';for(const b of m.benchmark.points){if(b.date<t||typeof b.hr!=='number'||b.watts!==m.benchmark.watts)throw b.date;t=b.date}for(const f of m.ftp_tests)if(typeof f.watts!=='number')throw f.date"
 ```

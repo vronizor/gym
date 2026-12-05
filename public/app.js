@@ -164,6 +164,10 @@ function weekTitle(w) {
 }
 
 function withWatts(target) {
+  if (target === "benchmark") {
+    const bw = plan.metrics && plan.metrics.benchmark.watts;
+    return bw ? `benchmark · ${bw} W` : "benchmark · watts set after the Kickr FTP test";
+  }
   const ftp = plan.ftp && plan.ftp.watts;
   const m = ftp && target.match(/(\d+)(?:–(\d+))?%/);
   if (!m || target.includes("→")) return target;
@@ -176,11 +180,11 @@ function reportFor(w) {
   return (plan.reports || []).find((r) => r.week === w.start);
 }
 
-function sessionCard(item, index) {
+function sessionCard(item, index, open = false) {
   const ses = plan.sessions[item.s];
   if (!ses) return h("p", { class: "error" }, `Unknown session: ${item.s}`);
   const kind = KIND[ses.kind] || ses.kind;
-  return h("details", { class: "card" },
+  return h("details", { class: "card", open: open || null },
     h("summary", {},
       h("span", { class: "idx" }, String(index).padStart(2, "0")),
       h("span", { class: "name" }, ses.name, h("span", { class: `tag tag-k-${ses.kind}` }, kind)),
@@ -247,11 +251,7 @@ function renderPlan() {
   const race = plan.race;
   const raceWeek = plan.weeks.findIndex((x) => x.type === "race");
   const toGo = Math.max(0, raceWeek - i);
-  const latest = (plan.reports || []).slice(-1)[0];
-  let n = 0;
-
   document.getElementById("main").replaceChildren(...[
-    h("a", { class: "back", href: "#" }, "← All routines"),
     h("h1", {}, race.name),
     h("div", { class: "stats" },
       h("div", { class: "stat" }, h("b", {}, String(toGo)), h("span", {}, toGo === 1 ? "week to go" : "weeks to go")),
@@ -261,10 +261,6 @@ function renderPlan() {
     h("details", { class: "card warmup" },
       h("summary", {}, h("span", { class: "name" }, "Course"), h("span", { class: "dose" }, "4 climbs")),
       h("div", { class: "detail" }, h("p", {}, race.profile))),
-
-    latest && latest.week !== w.start && h("section", { class: "block" },
-      h("h2", { class: "block-title" }, "Latest review"),
-      reportCard(latest, latest.date >= w.start)),
 
     h("section", { class: "block" },
       h("h2", { class: "block-title" }, `This week · ${weekRange(w)}`),
@@ -311,23 +307,13 @@ function corosCard() {
       list("ul", [
         "Name each one with its code first (“T1 Threshold 2×15”) so it's easy to match here and in Strava.",
         "Intensity type %FTP on every step, never Power: %FTP follows the FTP on the Dura, watts don't.",
+        "One exception: the 25′ warm-up of the long tempo sessions (C) is Power at the benchmark wattage, so it never moves when FTP changes.",
         "Narrow ranges, about 5% wide: ERG holds a single value inside the range.",
         "Step types: Warm Up, Training, Rest, Cool Down; use Repeat for interval sets.",
         "Torque steps: %FTP target, and put the cadence in the step name (“60 rpm”).",
         "Sprints and open steps: target Not set.",
         "After every FTP test, check the Dura shows the new value before the next session.",
       ])));
-}
-
-function planTile() {
-  if (!plan) return null;
-  const w = plan.weeks[currentWeekIndex()];
-  return h("a", { class: "tile plan-tile", href: "#plan" },
-    h("span", { class: "tile-kicker" }, `This week · ${w.n ? `wk ${w.n}` : w.phase}`),
-    h("span", { class: "tile-name" }, w.focus),
-    h("span", { class: "tile-meta" }, `${w.sessions.length} sessions · ${w.hours}`),
-    w.quote && h("span", { class: "tile-quote" }, w.quote),
-    h("span", { class: "pills" }, h("span", { class: "pl hue-green" }, plan.race.name)));
 }
 
 const YEAR_KEY = "gym:race-year";
@@ -460,7 +446,6 @@ function renderRaces() {
   }
 
   document.getElementById("main").replaceChildren(...[
-    h("a", { class: "back", href: "#" }, "← All routines"),
     h("h1", {}, "Races"),
     h("div", { class: "filter race-filter", role: "group", "aria-label": "Year" },
       years.map((y) => h("button", { type: "button", class: "chip", "aria-pressed": String(y === year), onclick: pickYear(y) }, y))),
@@ -487,39 +472,20 @@ function renderRaces() {
   ].flat().filter(Boolean));
 }
 
-function racesTile() {
-  if (!races) return null;
-  const today = isoDay(new Date());
-  const upcoming = races.events
-    .flatMap((e) => Object.values(e.editions || {}).map((ed) => ({ e, ed })))
-    .filter(({ ed }) => ed.date && ed.date >= today);
-  const focus = upcoming.filter(({ ed }) => ed.focus).sort((a, b) => a.ed.date.localeCompare(b.ed.date))[0];
-  const year = focus ? focus.ed.date.slice(0, 4) : null;
-  const fun = focus ? upcoming.filter(({ ed }) => ed !== focus.ed && ed.date.startsWith(year) && (ed.status === "planned" || ed.status === "registered")).length : 0;
-  return h("a", { class: "tile races-tile", href: "#races" },
-    h("span", { class: "tile-kicker" }, focus ? `Race calendar · ${year} focus` : "Race calendar"),
-    h("span", { class: "tile-name" }, focus ? focus.e.name : "Races"),
-    h("span", { class: "tile-meta" }, focus ? `${shortDate(focus.ed.date)} · ${weeksTo(focus.ed.date)} wks` : `${races.events.length} races`),
-    h("span", { class: "pills" },
-      fun ? h("span", { class: "pl hue-green" }, `+${fun} for fun`) : null,
-      h("span", { class: "pl hue-teal" }, `${races.events.length} races`)));
-}
-
-function renderHome() {
-  document.title = "tally";
+function renderRoutines() {
+  document.title = "Routines · tally";
   const place = currentPlace();
   const kit = placeById(place);
-  const pick = (id) => () => { save(PLACE_KEY, id); renderHome(); };
+  const pick = (id) => () => { save(PLACE_KEY, id); renderRoutines(); };
 
   document.getElementById("main").replaceChildren(...[
+    h("h1", { class: "page-title" }, "Routines"),
     h("div", { class: "filter", role: "group", "aria-label": "Place" },
       h("button", { type: "button", class: "chip", "aria-pressed": String(place === "all"), onclick: pick("all") }, "All"),
       places().map((p) =>
         h("button", { type: "button", class: `chip hue-${p.hue || "none"}`, "aria-pressed": String(place === p.id), onclick: pick(p.id) }, p.name))
     ),
     h("div", { class: "grid" },
-      planTile(),
-      racesTile(),
       routinesFor(place).map((r) =>
         h("a", { class: "tile", href: `#${r.id}` },
           h("span", { class: "tile-name" }, r.name),
@@ -537,7 +503,7 @@ function renderRoutine(routine) {
   document.title = `${routine.name} · tally`;
   let n = 0;
   document.getElementById("main").replaceChildren(...[
-    h("a", { class: "back", href: "#" }, "← All routines"),
+    h("a", { class: "back", href: "#routines" }, "← Routines"),
     h("h1", {}, routine.name),
     h("div", { class: "pills hero-pills" }, planStamp(routine), placePills(routine)),
     routine.equipment && h("p", { class: "equip" }, routine.equipment),
@@ -559,21 +525,398 @@ function renderRoutine(routine) {
   ].flat().filter(Boolean));
 }
 
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_LABEL = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function dayIndexOf(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return (new Date(y, m - 1, d).getDay() + 6) % 7;
+}
+
+function sessionDays(w) {
+  const out = [];
+  const used = {};
+  const codes = w.sessions.map((it) => it.s);
+  const hasFtp = codes.includes("FTP");
+  const hasL = codes.includes("L");
+  const raceDay = w.type === "race" ? dayIndexOf(plan.race.date) : 5;
+  let opens = 0;
+  for (const it of w.sessions) {
+    let d;
+    const c = it.s;
+    if (it.day && DAYS.includes(it.day)) d = DAYS.indexOf(it.day);
+    else if (c === "RACE") d = raceDay;
+    else if (c === "OPEN") d = raceDay - 2 + opens++;
+    else if (c === "FTP") d = 1;
+    else if (/^T\d|^AT$/.test(c)) d = hasFtp ? 4 : 1;
+    else if (/^B\d|^E$/.test(c)) d = w.type === "race" ? 1 : used.be ? 4 : 3;
+    else if (c === "S") d = 2;
+    else if (c === "O") d = hasL ? 6 : 5;
+    else d = 5;
+    if (/^B\d|^E$/.test(c)) used.be = true;
+    out.push({ item: it, day: d, usual: !it.day });
+  }
+  return out;
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs = {}, ...children) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+  for (const c of children.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(c));
+  }
+  return el;
+}
+
+function chartWidth() {
+  const main = document.getElementById("main");
+  return Math.max(260, Math.min(main.clientWidth, 640) - 64);
+}
+
+function timeAxis(w) {
+  const t0 = dayNum(plan.weeks[0].start);
+  const t1 = dayNum(plan.race.date);
+  return (iso) => ((dayNum(iso) - t0) / (t1 - t0)) * (w - 4) + 2;
+}
+
+function monthGrid(X, w, hgt) {
+  const out = [];
+  const start = plan.weeks[0].start;
+  const [y0, m0] = start.split("-").map(Number);
+  for (let i = 1; i < 12; i++) {
+    const y = y0 + Math.floor((m0 - 1 + i) / 12);
+    const m = ((m0 - 1 + i) % 12) + 1;
+    const iso = `${y}-${String(m).padStart(2, "0")}-01`;
+    if (iso > plan.race.date) break;
+    const x = X(iso);
+    out.push(sv("line", { class: "ch-grid", x1: x, x2: x, y1: 0, y2: hgt - 16 }),
+      x < w - 24 && sv("text", { class: "ch-lab", x: x + 3, y: hgt - 3 }, MONTHS[m - 1]));
+  }
+  const xr = X(plan.race.date) - 1;
+  out.push(sv("line", { class: "ch-race", x1: xr, x2: xr, y1: 0, y2: hgt - 16 }),
+    sv("text", { class: "ch-race-lab", x: xr - 3, y: 10, "text-anchor": "end" }, "RACE"));
+  return out;
+}
+
+function svgBox(w, hgt, label, ...children) {
+  return sv("svg", { class: "chart", viewBox: `0 0 ${w} ${hgt}`, width: w, height: hgt, role: "img", "aria-label": label }, children);
+}
+
+function rolling(vals, k = 1) {
+  return vals.map((_, i) => {
+    const win = vals.slice(Math.max(0, i - k), i + k + 1);
+    return win.reduce((a, b) => a + b, 0) / win.length;
+  });
+}
+
+function hrChart(points, w) {
+  const hgt = 150;
+  const X = timeAxis(w);
+  const hrs = points.map((p) => p.hr);
+  const lo = Math.floor(Math.min(...hrs) - 5);
+  const hi = Math.ceil(Math.max(...hrs) + 5);
+  const Y = (v) => ((v - lo) / (hi - lo)) * (hgt - 30) + 8;
+  const sm = rolling(hrs);
+  const xs = points.map((p) => X(p.date));
+  const kids = [monthGrid(X, w, hgt)];
+  if (points.length > 1) {
+    const up = xs.map((x, i) => `${x.toFixed(1)},${Y(sm[i] - 3).toFixed(1)}`);
+    const dn = xs.map((x, i) => `${x.toFixed(1)},${Y(sm[i] + 3).toFixed(1)}`).reverse();
+    kids.push(sv("path", { class: "ch-band", d: `M${up.join(" L")} L${dn.join(" L")} Z` }),
+      sv("path", { class: "ch-line", d: "M" + xs.map((x, i) => `${x.toFixed(1)},${Y(sm[i]).toFixed(1)}`).join(" L") }));
+  }
+  points.forEach((p, i) => kids.push(sv("circle", { class: "ch-dot", cx: xs[i], cy: Y(p.hr), r: 3.5 }, sv("title", {}, `${shortDate(p.date)} · ${p.hr} bpm`))));
+  [lo + 5, hi - 5].forEach((v) => kids.push(sv("text", { class: "ch-lab", x: 4, y: Y(v) + 3 }, String(Math.round(v)))));
+  return svgBox(w, hgt, `Benchmark heart rate, ${points.length} rides`, kids);
+}
+
+function driftBars(points, w) {
+  const hgt = 56;
+  const ps = points.filter((p) => typeof p.drift === "number");
+  if (!ps.length) return null;
+  const n = Math.max(ps.length, 6);
+  const bw = (w - (n - 1) * 6) / n;
+  const max = Math.max(8, ...ps.map((p) => p.drift));
+  const kids = ps.map((p, i) => {
+    const bh = (Math.max(0, p.drift) / max) * (hgt - 14);
+    return sv("rect", { class: i === ps.length - 1 ? "ch-bar-now" : "ch-bar", x: i * (bw + 6), y: hgt - 12 - bh, width: bw, height: Math.max(bh, 1), rx: 3 },
+      sv("title", {}, `${shortDate(p.date)} · ${p.drift}%`));
+  });
+  kids.push(sv("text", { class: "ch-lab", x: 0, y: hgt - 1 }, shortDate(ps[0].date)));
+  if (ps.length > 1) kids.push(sv("text", { class: "ch-lab", x: (ps.length - 1) * (bw + 6) + bw, y: hgt - 1, "text-anchor": "end" }, shortDate(ps[ps.length - 1].date)));
+  return svgBox(w, hgt, "Heart-rate drift per long tempo session", kids);
+}
+
+function ftpChart(tests, w) {
+  const hgt = 130;
+  const X = timeAxis(w);
+  const comp = tests.filter((t) => t.comparable && t.date).sort((a, b) => a.date.localeCompare(b.date));
+  const ref = tests.filter((t) => !t.comparable);
+  const all = tests.map((t) => t.watts);
+  const lo = Math.floor((Math.min(...all) - 15) / 10) * 10;
+  const hi = Math.ceil((Math.max(...all) + 10) / 10) * 10;
+  const Y = (v) => hgt - 18 - ((v - lo) / (hi - lo)) * (hgt - 30);
+  const kids = [monthGrid(X, w, hgt)];
+  ref.forEach((t) => kids.push(
+    sv("line", { class: "ch-ref", x1: 0, x2: w, y1: Y(t.watts), y2: Y(t.watts) }),
+    sv("text", { class: "ch-lab", x: 4, y: Y(t.watts) - 5 }, `${t.watts} · ${t.label || ""}, not comparable`)));
+  if (comp.length) {
+    const today = isoDay(new Date());
+    const end = today < plan.race.date ? today : plan.race.date;
+    let d = "";
+    comp.forEach((t, i) => {
+      const x = X(t.date);
+      d += i ? ` L${x.toFixed(1)},${Y(comp[i - 1].watts).toFixed(1)} L${x.toFixed(1)},${Y(t.watts).toFixed(1)}` : `M${x.toFixed(1)},${Y(t.watts).toFixed(1)}`;
+    });
+    const last = comp[comp.length - 1];
+    const xe = Math.max(X(last.date), X(end));
+    d += ` L${xe.toFixed(1)},${Y(last.watts).toFixed(1)}`;
+    kids.push(sv("path", { class: "ch-line", d }));
+    comp.forEach((t) => kids.push(
+      sv("circle", { class: "ch-dot", cx: X(t.date), cy: Y(t.watts), r: 4.5 }),
+      sv("text", { class: "ch-val", x: X(t.date) + 7, y: Y(t.watts) + 14 }, String(t.watts))));
+  }
+  return svgBox(w, hgt, `FTP tests: ${comp.map((t) => `${t.watts} W`).join(", ") || "none on the Kickr yet"}`, kids);
+}
+
+function plannedHours(w) {
+  const m = (w.hours || "").match(/(\d+(?:\.\d+)?)(?:\s*–\s*(\d+(?:\.\d+)?))?\s*h/);
+  if (!m) return null;
+  const lo = Number(m[1]);
+  const hi = m[2] ? Number(m[2]) : lo;
+  return { lo, hi, mid: (lo + hi) / 2 };
+}
+
+function loadChart(w) {
+  const hgt = 140;
+  const weeks = plan.weeks;
+  const n = weeks.length;
+  const gap = 2;
+  const bw = (w - (n - 1) * gap) / n;
+  const done = new Map((plan.metrics.weeks || []).map((x) => [x.week, x]));
+  const max = Math.max(9, ...weeks.map((x) => (plannedHours(x) || { hi: 0 }).hi), ...[...done.values()].map((x) => x.hours));
+  const Y = (v) => hgt - 18 - (v / max) * (hgt - 30);
+  const kids = [];
+  weeks.forEach((wk, i) => {
+    const x = i * (bw + gap);
+    const ph = plannedHours(wk);
+    if (ph) kids.push(sv("rect", { class: "ch-plan", x, y: Y(ph.mid), width: bw, height: hgt - 18 - Y(ph.mid), rx: 2 }));
+    const a = done.get(wk.start);
+    if (a) {
+      const rep = reportFor(wk);
+      kids.push(sv("rect", { class: `ch-st-${rep && rep.status ? rep.status : "none"}`, x, y: Y(a.hours), width: bw, height: Math.max(hgt - 18 - Y(a.hours), 1), rx: 2 },
+        sv("title", {}, `${shortDate(wk.start)} · ${a.hours} h${ph ? ` (plan ${wk.hours.replace("≈", "")})` : ""}`)));
+    }
+    if (wk.start.slice(8) <= "07") kids.push(sv("text", { class: "ch-lab", x, y: hgt - 3 }, MONTHS[Number(wk.start.slice(5, 7)) - 1]));
+  });
+  kids.push(sv("text", { class: "ch-race-lab", x: w, y: 10, "text-anchor": "end" }, "RACE"));
+  [4, 8].forEach((v) => kids.push(sv("text", { class: "ch-lab", x: w - 2, y: Y(v) - 3, "text-anchor": "end" }, `${v}h`)));
+  return svgBox(w, hgt, "Hours ridden per week against the plan", kids);
+}
+
+function explain(rows) {
+  return h("details", { class: "explain" },
+    h("summary", {}, "What this measures"),
+    h("dl", {}, rows.map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])));
+}
+
+function bigNumber(v, unit, delta, note) {
+  return [
+    h("div", { class: "big" }, h("b", {}, v), h("span", { class: "big-unit" }, unit), delta && h("span", { class: "big-delta" }, delta)),
+    note && h("p", { class: "big-note" }, note),
+  ];
+}
+
+function signed(n, unit) {
+  const r = Math.round(n * 10) / 10;
+  return `${r > 0 ? "+" : r < 0 ? "−" : "±"}${Math.abs(r)} ${unit}`;
+}
+
+function benchSummary() {
+  const b = plan.metrics.benchmark;
+  const ps = b.points || [];
+  if (!ps.length) return null;
+  const last = ps[ps.length - 1];
+  return { last, delta: ps.length > 1 ? last.hr - ps[0].hr : null, since: ps[0].date };
+}
+
+function ftpSummary() {
+  const comp = plan.metrics.ftp_tests.filter((t) => t.comparable && t.date).sort((a, b) => a.date.localeCompare(b.date));
+  if (!comp.length) return null;
+  const last = comp[comp.length - 1];
+  return { last, delta: comp.length > 1 ? last.watts - comp[0].watts : null, since: comp[0].date, n: comp.length };
+}
+
+function doseSummary() {
+  const ws = (plan.metrics.weeks || []).slice().sort((a, b) => a.week.localeCompare(b.week)).slice(-4);
+  if (!ws.length) return null;
+  const avg = ws.reduce((a, x) => a + x.hours, 0) / ws.length;
+  const pl = ws.map((x) => plannedHours(plan.weeks.find((w) => w.start === x.week) || {})).filter(Boolean);
+  const pavg = pl.length ? pl.reduce((a, x) => a + x.mid, 0) / pl.length : null;
+  return { avg, pavg, n: ws.length };
+}
+
+function progressBar(label, have, need, fmt) {
+  const pct = Math.max(0, Math.min(100, (have / need) * 100));
+  return h("div", { class: "pbar" },
+    h("div", { class: "pbar-head" }, h("span", {}, label), h("span", { class: "pbar-val" }, `${fmt(have)} / ${fmt(need)}`)),
+    h("div", { class: "pbar-track" }, h("div", { class: "pbar-fill", style: `width:${pct.toFixed(0)}%` })));
+}
+
+function nextFtpWeek() {
+  const today = isoDay(new Date());
+  const w = plan.weeks.find((x) => addDays(x.start, 6) >= today && x.sessions.some((it) => it.s === "FTP"));
+  return w ? w.start : null;
+}
+
+function renderProgress() {
+  document.title = "Progress · tally";
+  const m = plan.metrics;
+  const W = chartWidth();
+  const b = m.benchmark;
+  const bs = benchSummary();
+  const fs = ftpSummary();
+  const ds = doseSummary();
+  const lastDrift = (b.points || []).filter((p) => typeof p.drift === "number").slice(-1)[0];
+  const firstDrift = (b.points || []).find((p) => typeof p.drift === "number");
+  const weeks = m.weeks || [];
+  const longKm = Math.max(0, ...weeks.map((x) => x.long_km || 0));
+  const longClimb = Math.max(0, ...weeks.map((x) => x.long_climb_m || 0));
+  const raceDays = Math.max(0, dayNum(plan.race.date) - dayNum(isoDay(new Date())));
+
+  document.getElementById("main").replaceChildren(...[
+    h("h1", { class: "page-title" }, "Progress"),
+    h("p", { class: "format" }, `${raceDays} days to the ${plan.race.name}. Updated by the Monday review, from Strava and COROS.`),
+
+    h("section", { class: "metric" },
+      h("h2", { class: "block-title" }, "1 · Aerobic engine"),
+      bs ? bigNumber(String(Math.round(bs.last.hr)), `bpm @ ${b.watts} W`, bs.delta != null && signed(Math.round(bs.delta), "bpm since " + shortDate(bs.since)), "Benchmark ride, minutes 10–25")
+        : h("p", { class: "empty" }, b.watts
+          ? `Benchmark set to ${b.watts} W. The first point comes with the next long tempo session.`
+          : "Starts after your first FTP test on the Kickr: the review sets the benchmark wattage (60% of that FTP), then the warm-up of every long tempo session holds it."),
+      bs && hrChart(b.points, W),
+      lastDrift && h("div", { class: "subrow" },
+        h("span", { class: "subrow-k" }, "HR drift"),
+        h("span", { class: "subrow-v" }, `${lastDrift.drift}%`),
+        h("span", { class: "subrow-n" }, firstDrift !== lastDrift ? `was ${firstDrift.drift}% · under 5% is durable` : "under 5% is durable")),
+      lastDrift && driftBars(b.points, W),
+      explain([
+        ["What", "How hard your heart works to produce the same power. The benchmark is a fixed wattage that never changes, so the only thing that moves is you."],
+        ["How", `The first 25′ of every long tempo session is held in ERG at ${b.watts ? `${b.watts} W` : "the benchmark wattage"}. The review averages your heart rate over minutes 10–25 (the first 10 let it settle). Drift compares heart rate in the first and last tempo blocks of the same session, at the same power.`],
+        ["Why it shows progress", "As aerobic fitness grows, the heart pumps more blood per beat, so it needs fewer beats for the same work. Lower heart rate means a bigger engine; the chart is drawn upside down so that better is up. Lower drift means you hold the effort longer before it costs more: that's what decides the last hour of a 70 km race."],
+        ["What else moves it", "Sleep, heat, caffeine, hydration and time of day: ±2–4 bpm on any given day, the grey band. Read the trend over several rides, never one point. Heavy fatigue can also push HR down; if the line drops while sessions feel harder (RPE up) and FTP stalls, that's tiredness, not fitness."],
+      ])),
+
+    h("section", { class: "metric" },
+      h("h2", { class: "block-title" }, "2 · Power ceiling"),
+      fs ? bigNumber(`${fs.last.watts}`, "W FTP", fs.delta != null && signed(fs.delta, "W since " + shortDate(fs.since)), `Kickr · ${fs.n} test${fs.n === 1 ? "" : "s"} · last ${shortDate(fs.last.date)}`)
+        : h("p", { class: "empty" }, nextFtpWeek() ? `No FTP test on the Kickr yet. Next one in the plan: week of ${shortDate(nextFtpWeek())}.` : "No FTP test on the Kickr yet."),
+      ftpChart(m.ftp_tests, W),
+      explain([
+        ["What", "Functional threshold power: roughly the highest power you can hold for about an hour. It's the ceiling the whole plan is scaled from."],
+        ["How", "The Dura's built-in FTP test on the Kickr, done a few times in the plan. Only Kickr tests count, always with the same protocol: a different power meter or test gives a different number, so the 2025 value is shown only as a reference line."],
+        ["Why it shows progress", "A higher ceiling makes every climb a smaller share of what you can do. The benchmark shows the engine growing between tests; FTP shows the top end moving."],
+        ["What else moves it", "Few data points, and each test depends on the day: sleep, motivation, a fan. A change of 5 W or less is within noise."],
+      ])),
+
+    h("section", { class: "metric" },
+      h("h2", { class: "block-title" }, "3 · Training dose"),
+      ds ? bigNumber(ds.avg.toFixed(1), "h/week", ds.pavg != null && `plan ${ds.pavg.toFixed(1)}`, `Average of the last ${ds.n} week${ds.n === 1 ? "" : "s"}, trainer and outdoor`)
+        : h("p", { class: "empty" }, "The first week is added by the Monday review."),
+      loadChart(W),
+      h("div", { class: "legend" },
+        h("span", { class: "lg lg-done" }, "Done"), h("span", { class: "lg lg-partial" }, "Partial"),
+        h("span", { class: "lg lg-missed" }, "Missed"), h("span", { class: "lg lg-plan" }, "Plan")),
+      h("div", { class: "subblock" },
+        h("div", { class: "subrow-k" }, "Biggest day so far vs race"),
+        progressBar("Longest ride", longKm, plan.race.km, (v) => `${Math.round(v)} km`),
+        progressBar("Most climbing in a ride", longClimb, plan.race.climb_m, (v) => `${Math.round(v).toLocaleString("en-GB")} m`)),
+      explain([
+        ["What", "How much you actually rode each week, against what the plan asked for. Bars are coloured by the Monday review's verdict."],
+        ["How", "Moving time of every ride, trainer and outdoor, from Strava. Biggest day uses your outdoor rides' distance and climbing."],
+        ["Why it shows progress", "It's the input, not the result: fitness comes from weeks stacked consistently, and gaps show up here first. The biggest-day bars show how close your longest rides get to what the race asks for."],
+        ["What it doesn't say", "An hour of threshold and an hour of easy spinning count the same. This is the dose; the two charts above show whether it's working. It's the same idea as Strava's fitness score, without the black box."],
+      ])),
+  ].flat().filter(Boolean));
+}
+
+function miniStat(k, v, d) {
+  return h("div", { class: "mini" }, h("span", { class: "mini-k" }, k), h("b", {}, v), h("span", { class: "mini-d" }, d || " "));
+}
+
+function renderToday() {
+  document.title = "tally";
+  const i = currentWeekIndex();
+  const w = plan.weeks[i];
+  const now = new Date();
+  const todayIso = isoDay(now);
+  const inWeek = todayIso >= w.start && todayIso <= addDays(w.start, 6);
+  const di = inWeek ? dayIndexOf(todayIso) : -1;
+  const days = sessionDays(w);
+  const todays = days.filter((x) => x.day === di);
+  const next = days.filter((x) => x.day > di).sort((a, b) => a.day - b.day)[0];
+  const latest = (plan.reports || []).slice(-1)[0];
+  const raceDays = Math.max(0, dayNum(plan.race.date) - dayNum(todayIso));
+  const bs = benchSummary();
+  const fs = ftpSummary();
+  const ds = doseSummary();
+  const dateLabel = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+  document.getElementById("main").replaceChildren(...[
+    h("div", { class: "today-head" },
+      h("span", { class: "tile-kicker" }, `${dateLabel} · ${weekTitle(w)}`),
+      h("span", { class: "countdown" }, `${raceDays} days to ${plan.race.name.replace(/ \d+ km$/, "")}`)),
+    h("section", { class: "block today-block" },
+      h("h2", { class: "block-title" }, inWeek ? "Today" : "This week"),
+      todays.length
+        ? todays.map((x, j) => sessionCard(x.item, j + 1, true))
+        : h("div", { class: "rest" },
+            h("span", { class: "rest-name" }, inWeek ? "Nothing planned today" : w.focus),
+            next && h("span", { class: "rest-next" }, `Next: ${plan.sessions[next.item.s].name} · ${DAY_LABEL[next.day]}`))),
+    h("section", { class: "block" },
+      h("h2", { class: "block-title" }, `This week · ${w.hours}`),
+      h("div", { class: "strip" }, DAY_LABEL.map((lab, d) => {
+        const here = days.filter((x) => x.day === d);
+        return h("div", { class: `day${d === di ? " day-now" : ""}` },
+          h("span", { class: "day-lab" }, lab),
+          h("span", { class: "day-ses" }, here.length ? here.map((x) => x.item.s).join("+") : "·"),
+          here.some((x) => /^C\d/.test(x.item.s)) && h("span", { class: "day-dot", title: "Benchmark ride" }));
+      })),
+      h("p", { class: "strip-note" }, "Days come from the COROS calendar once the Monday review has scheduled them; otherwise the usual ones. The orange dot marks the benchmark ride.")),
+    h("a", { class: "glance", href: "#progress" },
+      h("span", { class: "glance-head" }, h("span", { class: "tile-kicker" }, "Progress"), h("span", { class: "glance-more" }, "See all →")),
+      h("span", { class: "minis" },
+        miniStat("Bench HR", bs ? String(Math.round(bs.last.hr)) : "—", bs && bs.delta != null ? signed(Math.round(bs.delta), "bpm") : "not yet"),
+        miniStat("FTP", fs ? `${fs.last.watts} W` : "—", fs ? (fs.delta != null ? signed(fs.delta, "W") : shortDate(fs.last.date)) : "untested"),
+        miniStat("Hours/wk", ds ? ds.avg.toFixed(1) : "—", ds && ds.pavg != null ? `plan ${ds.pavg.toFixed(1)}` : "not yet"))),
+    w.quote && h("blockquote", { class: "quote today-quote" }, w.quote),
+    latest && h("section", { class: "block" },
+      h("h2", { class: "block-title" }, "Latest review"),
+      reportCard(latest, true)),
+  ].flat().filter(Boolean));
+}
+
+const TABS = ["today", "plan", "progress", "routines", "races"];
+
+function setTab(tab) {
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    if (a.dataset.tab === tab) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+
 function route() {
   if (!data) return;
-  if (location.hash === "#plan" && plan) {
-    renderPlan();
-    window.scrollTo(0, 0);
-    return;
-  }
-  if (location.hash === "#races" && races) {
-    renderRaces();
-    window.scrollTo(0, 0);
-    return;
-  }
-  const routine = data.routines.find((r) => r.id === location.hash.slice(1));
+  const key = location.hash.slice(1) || "today";
+  const routine = data.routines.find((r) => r.id === key);
+  let tab = TABS.includes(key) ? key : routine ? "routines" : "today";
+  if (!plan && (tab === "today" || tab === "plan" || tab === "progress")) tab = "routines";
+  if (!races && tab === "races") tab = "routines";
   if (routine) renderRoutine(routine);
-  else renderHome();
+  else ({ today: renderToday, plan: renderPlan, progress: renderProgress, routines: renderRoutines, races: renderRaces })[tab]();
+  setTab(tab);
   window.scrollTo(0, 0);
 }
 
@@ -650,6 +993,11 @@ function setupWake() {
 }
 
 window.addEventListener("hashchange", route);
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (location.hash === "#progress" && plan) renderProgress(); }, 200);
+});
 window.addEventListener("online", () => data && setStatus(false));
 window.addEventListener("offline", () => data && setStatus(true));
 

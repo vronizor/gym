@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-05",
  "race": {
   "name": "MB Race 70 km",
   "date": "2027-07-03",
@@ -12,6 +12,24 @@
   "watts": 283,
   "source": "Early 2025, gym trainer test (set in Strava between mid-January and mid-March 2025). Different power meter and protocol from the Kickr and the COROS test.",
   "tested": null
+ },
+ "metrics": {
+  "benchmark": {
+   "watts": null,
+   "set": null,
+   "how": "The first 25′ of every long tempo (C) session, ERG locked at a fixed wattage. Benchmark HR is the average over minutes 10–25; lower means fitter. Drift compares HR in the first and last tempo blocks of the same session. The wattage is 60% of the first Kickr FTP, rounded to 5 W, and never changes afterwards.",
+   "points": []
+  },
+  "ftp_tests": [
+   {
+    "date": null,
+    "label": "early 2025",
+    "watts": 283,
+    "comparable": false,
+    "note": "gym trainer, other power meter and protocol"
+   }
+  ],
+  "weeks": []
  },
  "rules": [
   {
@@ -404,16 +422,17 @@
    ]
   },
   "C1": {
-   "min": 90,
+   "min": 100,
    "name": "Long tempo 90′",
    "kind": "long",
    "where": "Trainer",
-   "dur": "90′",
-   "coros": "New workout",
+   "dur": "100′",
+   "coros": "New workout; the warm-up step is Power at the benchmark wattage, every other step %FTP",
    "steps": [
     [
-     "15′",
-     "55–60%"
+     "25′",
+     "benchmark",
+     "fixed watts in ERG, identical every time: the progress benchmark"
     ],
     [
      "3 × 15′",
@@ -430,16 +449,17 @@
    ]
   },
   "C2": {
-   "min": 120,
+   "min": 130,
    "name": "Long tempo 2h",
    "kind": "long",
    "where": "Trainer",
-   "dur": "120′",
-   "coros": "New workout",
+   "dur": "130′",
+   "coros": "New workout; the warm-up step is Power at the benchmark wattage, every other step %FTP",
    "steps": [
     [
-     "15′",
-     "55–60%"
+     "25′",
+     "benchmark",
+     "fixed watts in ERG, identical every time: the progress benchmark"
     ],
     [
      "3 × 20′",
@@ -461,16 +481,17 @@
    ]
   },
   "C3": {
-   "min": 135,
+   "min": 140,
    "name": "Long tempo 2h15",
    "kind": "long",
    "where": "Trainer",
-   "dur": "135′",
-   "coros": "“90-Minute Tempo Ride – Intermediate”, targets switched to %FTP",
+   "dur": "140′",
+   "coros": "“90-Minute Tempo Ride – Intermediate”, targets switched to %FTP; the warm-up step is Power at the benchmark wattage",
    "steps": [
     [
-     "20′",
-     "55–60%"
+     "25′",
+     "benchmark",
+     "fixed watts in ERG, identical every time: the progress benchmark"
     ],
     [
      "60′",
