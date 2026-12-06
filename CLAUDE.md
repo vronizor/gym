@@ -20,7 +20,7 @@ Vincent's training hub for his phone: five tabs in a bottom bar, Today (`#today`
 - `metrics` feeds the Progress tab: `benchmark` (fixed `watts`, never changed once set; `points[]` of HR over minutes 10–25 of each long tempo warm-up, plus drift), `ftp_tests[]` (only Kickr tests are `comparable`), `weeks[]` (hours, climbing, biggest ride). The Monday review fills it; the definitions are in `docs/weekly-review.md` and, for Vincent, in each card's "What this measures". Never estimate a value: leave a week out instead.
 - A scheduled task reviews the week every Monday and edits `plan.json` following `docs/weekly-review.md`. When Vincent asks for a plan change in chat, keep the same rules: change the coming weeks, never the taper or race week unless he asks, and name the reason in `adjusted`.
 - Bump `updated` in `plan.json` on any change. Validate with the command in `docs/weekly-review.md`.
-- Releases: tag `vX.Y` after pushing so joan-pi's auto-deploy picks it up.
+- Releases: push to `main` with `[release]` in the commit message so joan-pi's auto-deploy picks it up.
 
 ## Race calendar
 

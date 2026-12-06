@@ -63,7 +63,7 @@ Bump `updated` when content changes. Bump `VERSION` in `sw.js` when you change a
 
 ## Training plan
 
-`#plan` shows the MB Race plan from `public/plan.json`: this week's sessions with %FTP targets and watts, the coming weeks, past weeks with their review status, and the adjustment rules. A scheduled Claude task runs every Monday morning, reads Strava, applies the rules to the coming week, writes a report, commits and tags a release. See `docs/weekly-review.md`.
+`#plan` shows the MB Race plan from `public/plan.json`: this week's sessions with %FTP targets and watts, the coming weeks, past weeks with their review status, and the adjustment rules. A scheduled Claude task runs every Monday morning, reads Strava, applies the rules to the coming week, writes a report, and pushes a `[release]` commit to `main`. See `docs/weekly-review.md`.
 
 ## Race calendar
 

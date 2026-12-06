@@ -34,7 +34,7 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
 8. If the coming week changed, set its `adjusted` to `{ "date": "<today>", "reason": "<one sentence naming the rule>" }` and edit its `sessions` (or `hours`, `notes`). Never invent a session id: only ids in `sessions{}`. An item can carry a `note` (shown on the card) and `min` (planned minutes).
 9. Write the coming week's `quote` (see below). Bump `updated` in `plan.json` to today.
 10. Put the coming week on the COROS calendar (see below). Do this even when step 1 found no reviewed week to report on, as long as the coming week is in the plan. Write each coming-week session's day into its item as `day` (`"mon"` … `"sun"`): the day you scheduled it on, or for sessions you don't schedule (S, O, L, FTP), the day the defaults below give. The Today tab reads it.
-11. Validate (command below), commit as `Weekly review: week of <date>`, and push to `main`. Then push the next release tag (`vX.Y`, increment the minor version from the latest tag) so joan-pi deploys it. If the tag push is refused, don't retry or work around it: the commit on `main` is enough.
+11. Validate (command below), commit as `Weekly review: week of <date> [release]`, and push to `main`. The `[release]` marker is what makes joan-pi deploy it.
 
 ## COROS calendar
 
@@ -92,7 +92,7 @@ Example: "Pros have soigneurs. You have a bottle warmer and a 2×20. Same energy
 - Facts only from Strava and Vincent's own words. Don't guess how a session felt.
 - Short, interrupted nights are his baseline for now. Expect perceived exertion to run about a point higher than the session alone would explain, and don't treat that as a warning sign. R7 is for nights or weeks worse than that baseline, which he'll flag in a description.
 - The repo may be public: keep health notes general ("noted feeling unwell", "bad sleep") and never copy his descriptions word for word, name people he rode with, or give start locations.
-- If Strava can't be read, add a report with `status` omitted, a summary saying the review couldn't run, change nothing else, and still commit and tag.
+- If Strava can't be read, add a report with `status` omitted, a summary saying the review couldn't run, change nothing else, and still commit with `[release]` and push.
 - Keep the tone flat and useful. No cheerleading, no guilt.
 - Don't touch `routines.json` or app files.
 
