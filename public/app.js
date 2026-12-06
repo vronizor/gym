@@ -994,9 +994,17 @@ function setupWake() {
 
 window.addEventListener("hashchange", route);
 let resizeTimer = null;
+let lastWidth = window.innerWidth;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (location.hash === "#progress" && plan) renderProgress(); }, 200);
+  resizeTimer = setTimeout(() => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    if (location.hash !== "#progress" || !plan) return;
+    const open = [...document.querySelectorAll(".explain")].map((d) => d.open);
+    renderProgress();
+    document.querySelectorAll(".explain").forEach((d, i) => { if (open[i]) d.open = true; });
+  }, 200);
 });
 window.addEventListener("online", () => data && setStatus(false));
 window.addEventListener("offline", () => data && setStatus(true));
