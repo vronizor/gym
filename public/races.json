@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-12-08",
  "events": [
   {
    "id": "cernaysienne",
@@ -239,6 +239,31 @@
      "status": "planned",
      "distance": "70 km",
      "focus": true
+    }
+   }
+  },
+  {
+   "id": "swisstrail-700",
+   "name": "SwissTrail 700",
+   "place": "Montreux → Poschiavo",
+   "country": "CH",
+   "discipline": "mtb",
+   "format": "self-supported",
+   "vibe": "small",
+   "usual": "Mid-July start",
+   "month": 7,
+   "distances": [
+    "~700 km · ~35,000 m"
+   ],
+   "url": "https://www.instagram.com/swisstrail700/",
+   "notes": [
+    "Valais, Ticino, Graubünden and a bit of Italy. Lots of hike-a-bike.",
+    "Grassroots: no registration, no entry fee, no support. First edition, start 10 July (year inferred from the announcement post)."
+   ],
+   "editions": {
+    "2027": {
+     "date": "2027-07-10",
+     "status": "idea"
     }
    }
   },
