@@ -654,7 +654,8 @@
     },
     {
      "s": "S",
-     "day": "sat"
+     "day": "sun",
+     "note": "Sunday afternoon"
     },
     {
      "s": "O",
@@ -676,20 +677,20 @@
    "phase": "Pre-season",
    "type": "flex",
    "focus": "Test, then first threshold",
-   "hours": "2–3 h",
+   "hours": "2.5–3 h",
    "sessions": [
     {
      "s": "FTP",
      "day": "mon"
     },
     {
-     "s": "S",
+     "s": "E",
+     "note": "60′, then the strength; stay easy, T1 is tomorrow",
+     "min": 60,
      "day": "tue"
     },
     {
-     "s": "E",
-     "note": "optional, 30′ before the strength",
-     "min": 30,
+     "s": "S",
      "day": "tue"
     },
     {
@@ -698,7 +699,7 @@
     }
    ],
    "notes": [
-    "Only Monday to Wednesday this week."
+    "Only Monday to Wednesday this week, with free afternoons."
    ],
    "adjusted": {
     "date": "2026-12-08",
