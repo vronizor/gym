@@ -409,7 +409,7 @@ function raceCard(entry, all) {
     h("div", { class: "detail" },
       h("div", { class: "pills race-pills" },
         h("span", { class: "pl" }, DISCIPLINES[e.discipline] || e.discipline),
-        h("span", { class: "pl pl-any" }, e.vibe === "small" ? "Small & fun" : "Big classic"),
+        h("span", { class: "pl pl-any" }, e.vibe === "indie" ? "Indie" : "Big classic"),
         e.alpine_cup && h("span", { class: "pl hue-teal" }, "Alpine Cup")),
       h("p", { class: "kit" }, [e.usual, ed && ed.approx ? "date estimated from past editions" : null].filter(Boolean).join(" · ")),
       e.distances && e.distances.length ? [h("h3", {}, "Distances"), list("ul", e.distances)] : null,

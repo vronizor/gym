@@ -8,7 +8,7 @@
    "country": "FR",
    "discipline": "mtb",
    "format": "marathon",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Late March, Sunday",
    "month": 3,
    "distances": [
@@ -90,7 +90,7 @@
    "country": "FR",
    "discipline": "mtb",
    "format": "endurance",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Early May weekend",
    "month": 5,
    "distances": [
@@ -116,7 +116,7 @@
    "country": "CH",
    "discipline": "mtb",
    "format": "self-supported",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "First weekend of June",
    "month": 6,
    "distances": [
@@ -249,7 +249,7 @@
    "country": "CH",
    "discipline": "mtb",
    "format": "self-supported",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Mid-July start",
    "month": 7,
    "distances": [
@@ -411,7 +411,7 @@
    "country": "CH",
    "discipline": "gravel",
    "format": "ultra",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Early May weekend",
    "month": 5,
    "distances": [
@@ -511,7 +511,7 @@
    "country": "ES",
    "discipline": "mtb",
    "format": "marathon",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "November, weekend",
    "month": 11,
    "distances": [
@@ -591,7 +591,7 @@
    "country": "CH",
    "discipline": "gravel",
    "format": "self-supported",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Mid-May, Saturday",
    "month": 5,
    "distances": [
@@ -617,7 +617,7 @@
    "country": "CH",
    "discipline": "mtb",
    "format": "marathon",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Third weekend of September, Saturday",
    "month": 9,
    "distances": [
@@ -644,7 +644,7 @@
    "country": "CH",
    "discipline": "mtb",
    "format": "marathon",
-   "vibe": "small",
+   "vibe": "indie",
    "usual": "Last Saturday of August",
    "month": 8,
    "distances": [
