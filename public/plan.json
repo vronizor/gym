@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "race": {
   "name": "MB Race 70 km",
   "date": "2027-07-03",
@@ -46,7 +46,7 @@
   },
   {
    "id": "R2",
-   "text": "Missed sessions are never stacked. A missed quality session may move within the same week if it stays 48 h away from the next hard session; otherwise it's gone."
+   "text": "Missed sessions are never stacked. A missed Tuesday quality session takes Thursday's slot (torque or easy spin drops); a missed Thursday or weekend session is gone."
   },
   {
    "id": "R3",
@@ -70,7 +70,7 @@
   },
   {
    "id": "R8",
-   "text": "Unplanned rides count. An outdoor ride of 2.5 h+ with 1,000 m+ counts as the long MTB ride; 90′+ counts as long tempo. After a weekend ride with relative effort above 250, Monday is rest and the quality session moves to Tuesday or later."
+   "text": "Unplanned rides count. An outdoor ride of 2.5 h+ with 1,000 m+ counts as the long MTB ride; 90′+ counts as long tempo. After a weekend ride with relative effort above 250, the Tuesday quality session moves to Thursday and torque drops."
   },
   {
    "id": "R9",
@@ -95,6 +95,10 @@
   {
    "id": "R14",
    "text": "Every adjustment names the rule it applies. If Strava can't be read, write a report saying so and change nothing."
+  },
+  {
+   "id": "R15",
+   "text": "Slots: Tuesday and Thursday midday (60′ ideal, 90′ max, so every weekday session fits) and one weekend day; both weekend days only sometimes. No Monday, Wednesday or Friday unless Vincent says a week is different. Mid-December to 10 January is loose."
   }
  ],
  "sessions": {
@@ -241,19 +245,19 @@
    ]
   },
   "T4": {
-   "min": 95,
-   "name": "Sweet spot 3×20",
+   "min": 70,
+   "name": "Sweet spot 2×25",
    "kind": "quality",
    "where": "Trainer",
-   "dur": "95′",
-   "coros": "Same copy, a third 20′ block added",
+   "dur": "70′",
+   "coros": "Same copy, blocks set to 25′, 10′ warm-up",
    "steps": [
     [
-     "15′",
+     "10′",
      "55–60%"
     ],
     [
-     "20′",
+     "25′",
      "88–93%"
     ],
     [
@@ -261,93 +265,89 @@
      "50–55%"
     ],
     [
-     "20′",
+     "25′",
      "88–93%"
     ],
     [
      "5′",
-     "50–55%"
-    ],
-    [
-     "20′",
-     "88–93%"
-    ],
-    [
-     "10′",
      "45–50%"
     ]
    ],
    "notes": [
-    "Builds time-to-exhaustion: the long climbs of the race sit just below threshold."
+    "Builds time-to-exhaustion: the long climbs of the race sit just below threshold.",
+    "Cut from 3×20 to fit a midday slot; the weekend tempo rides carry the longer sweet-spot blocks."
    ]
   },
   "T5": {
-   "min": 90,
+   "min": 80,
    "name": "Sweet spot 2×30",
    "kind": "quality",
    "where": "Trainer",
-   "dur": "90′",
-   "coros": "Same copy, blocks set to 30′",
+   "dur": "80′",
+   "coros": "Same copy, blocks set to 30′, 10′ warm-up",
    "steps": [
     [
-     "15′",
+     "10′",
      "55–60%"
     ],
     [
      "30′",
      "88–93%"
-    ],
-    [
-     "8′",
-     "50–55%"
-    ],
-    [
-     "30′",
-     "88–93%"
-    ],
-    [
-     "7′",
-     "45–50%"
-    ]
-   ],
-   "notes": []
-  },
-  "AT": {
-   "min": 110,
-   "name": "Anaerobic into threshold",
-   "kind": "quality",
-   "where": "Trainer",
-   "dur": "110′",
-   "coros": "“Anaerobic into Threshold Development”, targets switched to %FTP",
-   "steps": [
-    [
-     "15′",
-     "55–60%"
-    ],
-    [
-     "5 × 1′",
-     "125–130%",
-     "7′ easy at 50–55% after each; spin up a few seconds before"
-    ],
-    [
-     "20′",
-     "95–100%"
     ],
     [
      "5′",
      "50–55%"
     ],
     [
-     "20′",
-     "95–100%"
+     "30′",
+     "88–93%"
     ],
     [
-     "10′",
+     "5′",
      "45–50%"
     ]
    ],
    "notes": [
-    "Race simulation: hard surges, then long steady work on tired legs."
+    "The longest midday session: no dawdling on the warm-up."
+   ]
+  },
+  "AT": {
+   "min": 70,
+   "name": "Anaerobic into threshold",
+   "kind": "quality",
+   "where": "Trainer",
+   "dur": "70′",
+   "coros": "Copy of “Anaerobic into Threshold Development”: 4 surges with 4′ recoveries, blocks set to 15′, targets in %FTP",
+   "steps": [
+    [
+     "10′",
+     "55–60%"
+    ],
+    [
+     "4 × 1′",
+     "125–130%",
+     "4′ easy at 50–55% after each; spin up a few seconds before"
+    ],
+    [
+     "15′",
+     "95–100%"
+    ],
+    [
+     "4′",
+     "50–55%"
+    ],
+    [
+     "15′",
+     "95–100%"
+    ],
+    [
+     "6′",
+     "45–50%"
+    ]
+   ],
+   "notes": [
+    "Race simulation: hard surges, then steady work on tired legs.",
+    "Cut from 110′ to fit a midday slot."
    ]
   },
   "B1": {
@@ -546,7 +546,9 @@
    "routine": "mtb-strength",
    "steps": [],
    "notes": [
-    "Single legs, push, pull, side plank. In CH use the bodyweight circuit (both are stamped MB Race in tally)."
+    "Single legs, push, pull, side plank. In CH use the bodyweight circuit (both are stamped MB Race in tally).",
+    "No slot of its own: on Thursday when the week has no torque or spin, otherwise right after the weekend trainer ride. Skipped in long-MTB build weeks.",
+    "With bands and light dumbbells this is robustness (hips, core, upper body for long descents), not extra power: keep it short and regular."
    ]
   },
   "O": {
@@ -643,49 +645,65 @@
    "start": "2026-12-07",
    "phase": "Pre-season",
    "type": "flex",
-   "focus": "First threshold taste",
-   "hours": "3–4 h",
+   "focus": "Easy week, test next Monday",
+   "hours": "1–2 h",
    "sessions": [
-    {
-     "s": "FTP",
-     "note": "if not done yet",
-     "day": "tue"
-    },
-    {
-     "s": "T1",
-     "day": "fri"
-    },
     {
      "s": "E",
      "day": "thu"
     },
     {
      "s": "S",
-     "day": "wed"
+     "day": "sat"
+    },
+    {
+     "s": "O",
+     "note": "optional, if in CH",
+     "day": "sat"
     }
    ],
-   "notes": [],
-   "quote": "This week the Kickr asks how strong you are. Answer honestly: it will use the number against you on Friday."
+   "notes": [
+    "Too tired for the FTP test: it moves to Monday 14th. No threshold work without a current FTP."
+   ],
+   "quote": "Tired is data too. The Kickr will still be there on Monday, judging you silently.",
+   "adjusted": {
+    "date": "2026-12-08",
+    "reason": "Vincent is tired (R7) and trains Tue/Thu midday plus one weekend day (R15): FTP test moved to next Monday, T1 dropped."
+   }
   },
   {
    "start": "2026-12-14",
    "phase": "Pre-season",
    "type": "flex",
-   "focus": "Two sessions if possible",
-   "hours": "3–4 h",
+   "focus": "Test, then first threshold",
+   "hours": "2–3 h",
    "sessions": [
     {
-     "s": "T1"
+     "s": "FTP",
+     "day": "mon"
     },
     {
-     "s": "B1",
-     "note": "optional"
+     "s": "S",
+     "day": "tue"
     },
     {
-     "s": "S"
+     "s": "E",
+     "note": "optional, 30′ before the strength",
+     "min": 30,
+     "day": "tue"
+    },
+    {
+     "s": "T1",
+     "day": "wed"
     }
    ],
-   "notes": []
+   "notes": [
+    "Only Monday to Wednesday this week."
+   ],
+   "adjusted": {
+    "date": "2026-12-08",
+    "reason": "Vincent is free Monday to Wednesday only this week (R15): FTP Monday, strength Tuesday, T1 Wednesday, torque dropped."
+   }
   },
   {
    "start": "2026-12-21",
@@ -769,9 +787,6 @@
      "s": "L",
      "min": 180,
      "note": "3 h · 800–1,000 m"
-    },
-    {
-     "s": "S"
     }
    ],
    "notes": [],
@@ -862,9 +877,6 @@
      "s": "L",
      "min": 210,
      "note": "3.5 h · 1,000–1,300 m"
-    },
-    {
-     "s": "S"
     }
    ],
    "notes": [],
@@ -944,7 +956,7 @@
    "phase": "Sweet-spot endurance",
    "type": "build",
    "focus": "Three blocks",
-   "hours": "≈7 h",
+   "hours": "≈6.5 h",
    "sessions": [
     {
      "s": "T4"
@@ -956,9 +968,6 @@
      "s": "L",
      "min": 240,
      "note": "4 h · 1,300–1,600 m"
-    },
-    {
-     "s": "S"
     }
    ],
    "notes": [],
@@ -969,7 +978,7 @@
    "phase": "Sweet-spot endurance",
    "type": "build",
    "focus": "Three blocks",
-   "hours": "≈5 h",
+   "hours": "≈4.5 h",
    "sessions": [
     {
      "s": "T4"
@@ -1014,7 +1023,7 @@
    "phase": "Long blocks",
    "type": "build",
    "focus": "30-minute blocks",
-   "hours": "≈5.5 h",
+   "hours": "≈5 h",
    "sessions": [
     {
      "s": "T5"
@@ -1037,7 +1046,7 @@
    "phase": "Long blocks",
    "type": "build",
    "focus": "Big weekend",
-   "hours": "≈7.5 h",
+   "hours": "≈7 h",
    "sessions": [
     {
      "s": "T5"
@@ -1049,9 +1058,6 @@
      "s": "L",
      "min": 270,
      "note": "4.5 h · 1,600–2,000 m. Open with the Barillette MTB climb as a benchmark: steady hard, note time, HR and exertion"
-    },
-    {
-     "s": "S"
     }
    ],
    "notes": [],
@@ -1062,7 +1068,7 @@
    "phase": "Long blocks",
    "type": "build",
    "focus": "30-minute blocks",
-   "hours": "≈5.5 h",
+   "hours": "≈5 h",
    "sessions": [
     {
      "s": "T5"
@@ -1085,7 +1091,7 @@
    "phase": "Long blocks",
    "type": "recovery",
    "focus": "Recovery",
-   "hours": "≈4.5 h",
+   "hours": "≈3.5 h",
    "sessions": [
     {
      "s": "T4"
@@ -1131,7 +1137,7 @@
    "phase": "Race-specific",
    "type": "build",
    "focus": "5-hour day",
-   "hours": "≈7 h",
+   "hours": "≈6 h",
    "sessions": [
     {
      "s": "AT"
@@ -1177,7 +1183,7 @@
    "phase": "Race-specific",
    "type": "recovery",
    "focus": "Recovery",
-   "hours": "≈4.5 h",
+   "hours": "≈4 h",
    "sessions": [
     {
      "s": "T5"
@@ -1199,7 +1205,7 @@
    "phase": "Peak",
    "type": "build",
    "focus": "Back-to-back",
-   "hours": "≈5 h",
+   "hours": "≈4.5 h",
    "sessions": [
     {
      "s": "AT"
@@ -1209,7 +1215,8 @@
     },
     {
      "s": "E",
-     "note": "the day after C3"
+     "note": "the day after C3, only if both weekend days are free",
+     "day": "sun"
     }
    ],
    "notes": [],
@@ -1220,7 +1227,7 @@
    "phase": "Peak",
    "type": "build",
    "focus": "Longest day",
-   "hours": "≈8.5 h",
+   "hours": "≈8 h",
    "sessions": [
     {
      "s": "T5"
@@ -1242,7 +1249,7 @@
    "phase": "Peak",
    "type": "build",
    "focus": "Sharpen",
-   "hours": "≈4 h",
+   "hours": "≈3.5 h",
    "sessions": [
     {
      "s": "AT"
@@ -1262,7 +1269,7 @@
    "phase": "Peak",
    "type": "build",
    "focus": "Recon",
-   "hours": "≈7 h",
+   "hours": "≈6.5 h",
    "sessions": [
     {
      "s": "T4"
@@ -1313,25 +1320,32 @@
    "sessions": [
     {
      "s": "E",
-     "note": "Mon, 45′ easy"
+     "note": "45′ easy",
+     "day": "tue"
     },
     {
      "s": "OPEN",
-     "note": "Wed"
+     "day": "thu"
     },
     {
      "s": "OPEN",
-     "note": "Fri, 30′, shorter"
+     "note": "30′, shorter; only if Friday is off",
+     "day": "fri"
     },
     {
      "s": "RACE",
-     "note": "Sat"
+     "day": "sat"
     }
    ],
    "notes": [
-    "Carb-load Thu–Fri. Check the bike on Monday, not Friday."
+    "Carb-load Thu–Fri. Check the bike early in the week, not Friday.",
+    "If you take days off, ride the openers the two days before the race."
    ],
-   "n": 26
+   "n": 26,
+   "adjusted": {
+    "date": "2026-12-08",
+    "reason": "Asked by Vincent: race week fitted to Tue/Thu midday slots (R15)."
+   }
   }
  ],
  "reports": [

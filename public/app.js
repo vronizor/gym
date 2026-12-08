@@ -539,6 +539,9 @@ function sessionDays(w) {
   const codes = w.sessions.map((it) => it.s);
   const hasFtp = codes.includes("FTP");
   const hasL = codes.includes("L");
+  const isQ = (c) => /^T\d|^AT$/.test(c);
+  const isBE = (c) => /^B\d|^E$/.test(c);
+  const thuTaken = codes.some(isBE) || (hasFtp && codes.some(isQ));
   const raceDay = w.type === "race" ? dayIndexOf(plan.race.date) : 5;
   let opens = 0;
   for (const it of w.sessions) {
@@ -548,12 +551,12 @@ function sessionDays(w) {
     else if (c === "RACE") d = raceDay;
     else if (c === "OPEN") d = raceDay - 2 + opens++;
     else if (c === "FTP") d = 1;
-    else if (/^T\d|^AT$/.test(c)) d = hasFtp ? 4 : 1;
-    else if (/^B\d|^E$/.test(c)) d = w.type === "race" ? 1 : used.be ? 4 : 3;
-    else if (c === "S") d = 2;
+    else if (isQ(c)) d = hasFtp ? 3 : 1;
+    else if (isBE(c)) d = w.type === "race" ? 1 : used.be || (hasFtp && codes.some(isQ)) ? 6 : 3;
+    else if (c === "S") d = thuTaken ? 5 : 3;
     else if (c === "O") d = hasL ? 6 : 5;
     else d = 5;
-    if (/^B\d|^E$/.test(c)) used.be = true;
+    if (isBE(c)) used.be = true;
     out.push({ item: it, day: d, usual: !it.day });
   }
   return out;
