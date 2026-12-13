@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-13",
  "race": {
   "name": "MB Race 70 km",
   "date": "2027-07-03",
@@ -36,6 +36,13 @@
     "climb_m": 889,
     "long_km": 48.9,
     "long_climb_m": 889
+   },
+   {
+    "week": "2026-12-07",
+    "hours": 1.7,
+    "climb_m": 0,
+    "long_km": 0,
+    "long_climb_m": 0
    }
   ]
  },
@@ -704,7 +711,8 @@
    "adjusted": {
     "date": "2026-12-08",
     "reason": "Vincent is free Monday to Wednesday only this week (R15): FTP Monday, strength Tuesday, T1 Wednesday, torque dropped."
-   }
+   },
+   "quote": "Freshly calibrated Kickr, no headwind, no red lights to blame. Monday's number is the honest one; Wednesday you get to ride it."
   },
   {
    "start": "2026-12-21",
@@ -1363,6 +1371,21 @@
    "rules": [
     "R3",
     "R8"
+   ]
+  },
+  {
+   "week": "2026-12-07",
+   "date": "2026-12-13",
+   "status": "done",
+   "summary": "Easy week as adjusted: two easy spins, 1.7 h in all, inside the 1–2 h range. Strength isn't logged on Strava. The Kickr spindown calibration is done, so Monday's FTP test runs as planned and the coming week stays as set on 8 Dec. (Reviewed early, on Sunday 13 Dec, once the weekend ride was done.)",
+   "done": [
+    "Tue · Easy spin · 45′, 102 W avg, HR 113, RPE 5 (short night noted; spindown calibration done)",
+    "Sun · Easy spin · 52′: 45′ at 107 W, HR 105, then 7′ at 155 W, RPE 4",
+    "Strength not logged"
+   ],
+   "changes": [],
+   "rules": [
+    "R3"
    ]
   }
  ]
