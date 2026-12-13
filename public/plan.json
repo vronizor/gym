@@ -683,36 +683,34 @@
    "start": "2026-12-14",
    "phase": "Pre-season",
    "type": "flex",
-   "focus": "Test, then first threshold",
-   "hours": "2.5–3 h",
+   "focus": "FTP test",
+   "hours": "1.5–2 h",
    "sessions": [
     {
-     "s": "FTP",
+     "s": "E",
+     "note": "45–60′, stay easy: the test is tomorrow",
+     "min": 45,
      "day": "mon"
     },
     {
-     "s": "E",
-     "note": "60′, then the strength; stay easy, T1 is tomorrow",
-     "min": 60,
+     "s": "FTP",
      "day": "tue"
     },
     {
      "s": "S",
-     "day": "tue"
-    },
-    {
-     "s": "T1",
+     "note": "any time of day; add an easy spin only if you feel like it",
      "day": "wed"
     }
    ],
    "notes": [
-    "Only Monday to Wednesday this week, with free afternoons."
+    "Only Monday to Wednesday this week.",
+    "First threshold (T1) starts the week of 4 Jan."
    ],
    "adjusted": {
-    "date": "2026-12-08",
-    "reason": "Vincent is free Monday to Wednesday only this week (R15): FTP Monday, strength Tuesday, T1 Wednesday, torque dropped."
+    "date": "2026-12-13",
+    "reason": "Vincent's call within his Mon–Wed slots (R15): FTP test on Tuesday after two nights alone, easy spin Monday, T1 dropped because Wednesday is short; T1 starts on 4 Jan as planned."
    },
-   "quote": "Freshly calibrated Kickr, no headwind, no red lights to blame. Monday's number is the honest one; Wednesday you get to ride it."
+   "quote": "Two quiet nights, a freshly calibrated Kickr, no headwind to blame. Tuesday gets the honest number; January gets to use it."
   },
   {
    "start": "2026-12-21",
@@ -1377,15 +1375,19 @@
    "week": "2026-12-07",
    "date": "2026-12-13",
    "status": "done",
-   "summary": "Easy week as adjusted: two easy spins, 1.7 h in all, inside the 1–2 h range. Strength isn't logged on Strava. The Kickr spindown calibration is done, so Monday's FTP test runs as planned and the coming week stays as set on 8 Dec. (Reviewed early, on Sunday 13 Dec, once the weekend ride was done.)",
+   "summary": "Easy week as adjusted: two easy spins, 1.7 h in all, inside the 1–2 h range. Strength isn't logged on Strava. The Kickr spindown calibration is done; the FTP test moves to Tuesday and T1 waits for January. (Reviewed early, on Sunday 13 Dec, once the weekend ride was done.)",
    "done": [
     "Tue · Easy spin · 45′, 102 W avg, HR 113, RPE 5 (short night noted; spindown calibration done)",
     "Sun · Easy spin · 52′: 45′ at 107 W, HR 105, then 7′ at 155 W, RPE 4",
     "Strength not logged"
    ],
-   "changes": [],
+   "changes": [
+    "Week of 14 Dec: FTP test Tuesday, easy spin Monday, strength Wednesday, T1 dropped (Vincent's call)",
+    "Delete the easy spin (Tue 15) and T1 (Wed 16) from the COROS calendar in the app"
+   ],
    "rules": [
-    "R3"
+    "R3",
+    "R15"
    ]
   }
  ]
