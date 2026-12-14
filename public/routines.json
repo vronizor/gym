@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26",
+  "updated": "2026-12-14",
   "places": [
     {
       "id": "gym",
@@ -117,7 +117,7 @@
           "title": "A",
           "items": [
             { "ex": "db-row", "dose": "3 × 10 per arm", "label": "A1", "tag": "posture" },
-            { "ex": "db-bench-press", "dose": "3 × 8–10", "label": "A2" }
+            { "ex": "lat-pulldown", "dose": "3 × 10–12", "label": "A2", "tag": "posture" }
           ]
         },
         {
@@ -136,7 +136,8 @@
         }
       ],
       "notes": [
-        "Pulling volume is at least equal to pushing on purpose: that balance is what helps desk posture."
+        "Three pulls to one press on purpose: the office push-ups already cover horizontal pushing, and the extra pulling is what helps desk posture.",
+        "In a week without the office, swap A2 back to the dumbbell bench press (3 × 8–10)."
       ]
     },
     {
@@ -234,8 +235,8 @@
           "items": [
             {"ex": "split-squat", "dose": "8 per leg", "note": "3 s down, 1 s pause at the bottom. A 2 kg dumbbell in each hand once it's easy."},
             {"ex": "sl-rdl", "dose": "8 per leg", "note": "2 kg in the opposite hand, 3 s down."},
-            {"ex": "push-up", "dose": "8–12", "note": "Slow lowering. This is your descending posture: arms working, hips quiet."},
-            {"ex": "band-row", "dose": "12–15"},
+            {"ex": "band-row", "dose": "12–15", "note": "1 s squeeze at the ribs. This is your descending posture: arms working, hips quiet."},
+            {"ex": "rear-delt-fly", "dose": "12", "note": "2 kg dumbbells, 2 s down.", "tag": "posture"},
             {"ex": "lateral-lunge", "dose": "6 per side", "note": "2 kg at the chest. Hip control for off-camber trails."},
             {"ex": "side-plank", "dose": "25–40 s per side"},
             {"ex": "dead-bug", "dose": "8 per side"}
@@ -253,6 +254,7 @@
         "Do it after an easy day or after the torque session, never the day before the quality session or a long MTB ride.",
         "Progress with slower reps, a harder band or an extra 2 reps, not weight.",
         "From May (week 21) drop to 2 rounds to keep the legs fresh; skip it in taper and race week.",
+        "No push-ups here: the 4 p.m. office break covers pushing and front planks, so the upper body is all pulling. In a week without the office, add 8–12 slow push-ups after the band row.",
         "In CH, the bodyweight circuit covers the same ground."
       ]
     },
@@ -380,6 +382,7 @@
             { "ex": "split-squat", "dose": "3 × 8 per leg", "note": "A 2 kg dumbbell in each hand, 3 s down." },
             { "ex": "sl-rdl", "dose": "3 × 8 per leg", "note": "2 kg in the opposite hand, 3 s down." },
             { "ex": "band-row", "dose": "3 × 12–15" },
+            { "ex": "band-pull-apart", "dose": "2 × 15", "note": "Straight after each set of rows, no rest.", "tag": "posture" },
             { "ex": "glute-bridge", "dose": "2 × 10 per leg", "note": "Single-leg version, 1 s squeeze at the top." },
             { "ex": "dead-bug", "dose": "2 × 8 per side" }
           ]
@@ -748,6 +751,48 @@
       ],
       "easier": "Lighter weight",
       "harder": "Heavier, or a 2 s pause overhead"
+    },
+    "lat-pulldown": {
+      "name": "Lat pulldown",
+      "yt": "cable lat pulldown",
+      "equipment": "Cable station, high pulley with a bar",
+      "setup": [
+        "Bar on the high pulley, overhand grip a little wider than shoulders",
+        "Sit or kneel so the arms are straight overhead with the weight just lifted off the stack"
+      ],
+      "movement": [
+        "Pull the bar to the top of your chest, leading with the elbows down and back",
+        "Pause 1 s with the shoulder blades squeezed down",
+        "Let the bar rise slowly until the arms are straight"
+      ],
+      "cues": [
+        "Chest up, a slight lean back, no swinging",
+        "Shoulders away from the ears at the start of every rep"
+      ],
+      "easier": "Lighter weight, or a neutral (palms-facing) grip",
+      "harder": "3 s on the way up, or assisted pull-ups if the gym has them",
+      "alt": "One arm at a time from a high cable, half-kneeling"
+    },
+    "rear-delt-fly": {
+      "name": "Bent-over rear-delt fly",
+      "yt": "bent over rear delt fly dumbbell",
+      "equipment": "Light dumbbells",
+      "setup": [
+        "Hinge forward until your chest is close to parallel with the floor, knees soft, back flat",
+        "A light dumbbell in each hand, arms hanging, thumbs forward"
+      ],
+      "movement": [
+        "Raise the arms out to the sides with a slight bend in the elbows, until they line up with your shoulders",
+        "Squeeze between the shoulder blades for 1 s",
+        "Lower slowly"
+      ],
+      "cues": [
+        "Lead with the elbows, not the hands",
+        "Don't shrug or lift the chest to get the weight up"
+      ],
+      "easier": "1 kg dumbbells, or no weight with a longer squeeze",
+      "harder": "3 s lowering, or a 2 s hold at the top",
+      "alt": "Band pull-apart, or a prone T raise on the mat"
     },
     "face-pull": {
       "name": "Face pull",

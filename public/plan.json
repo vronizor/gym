@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "race": {
   "name": "MB Race 70 km",
   "date": "2027-07-03",
@@ -106,6 +106,10 @@
   {
    "id": "R15",
    "text": "Slots: Tuesday and Thursday midday (60′ ideal, 90′ max, so every weekday session fits) and one weekend day; both weekend days only sometimes. No Monday, Wednesday or Friday unless Vincent says a week is different. Mid-December to 10 January is loose."
+  },
+  {
+   "id": "R16",
+   "text": "A push-up test (PU) sits in the first full week of each month from January to June, never in taper or race week. It's logged on the phone, not in Strava: the review never judges, moves or drops it."
   }
  ],
  "sessions": {
@@ -152,6 +156,30 @@
    "notes": [
     "Chest strap, fan on, rested, no big caffeine dose.",
     "Check the new FTP shows on the Dura afterwards; every target in this plan is %FTP."
+   ]
+  },
+  "PU": {
+   "min": 5,
+   "name": "Push-up test",
+   "kind": "test",
+   "where": "Office or home",
+   "dur": "5′",
+   "steps": [
+    [
+     "3′",
+     "warm-up",
+     "arm circles, 5 easy push-ups"
+    ],
+    [
+     "1 set",
+     "max push-ups",
+     "chest to a fist's height off the floor, full lockout, stop at the first rep that breaks form"
+    ]
+   ],
+   "notes": [
+    "Do it fresh, instead of the first set of a push-up day at the 4 p.m. break, any day this week.",
+    "Log the number on the Today tab: it stays on your phone and feeds the Progress tab.",
+    "Same standard every month (depth, no sagging hips), or the trend means nothing."
    ]
   },
   "T1": {
@@ -553,7 +581,7 @@
    "routine": "mtb-strength",
    "steps": [],
    "notes": [
-    "Single legs, push, pull, side plank. In CH use the bodyweight circuit (both are stamped MB Race in tally).",
+    "Single legs, pull, side plank. No push-ups: the 4 p.m. office break covers them. In CH use the bodyweight circuit (both are stamped MB Race in tally).",
     "No slot of its own: on Thursday when the week has no torque or spin, otherwise right after the weekend trainer ride. Skipped in long-MTB build weeks.",
     "With bands and light dumbbells this is robustness (hips, core, upper body for long descents), not extra power: keep it short and regular."
    ]
@@ -772,6 +800,10 @@
     },
     {
      "s": "S"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],
@@ -862,6 +894,10 @@
     },
     {
      "s": "S"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],
@@ -953,6 +989,10 @@
     },
     {
      "s": "S"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],
@@ -1065,6 +1105,10 @@
      "s": "L",
      "min": 270,
      "note": "4.5 h · 1,600–2,000 m. Open with the Barillette MTB climb as a benchmark: steady hard, note time, HR and exertion"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],
@@ -1156,6 +1200,10 @@
     },
     {
      "s": "S"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],
@@ -1266,6 +1314,10 @@
     },
     {
      "s": "S"
+    },
+    {
+     "s": "PU",
+     "note": "at the 4 p.m. break, any day"
     }
    ],
    "notes": [],

@@ -551,6 +551,7 @@ function sessionDays(w) {
     else if (c === "RACE") d = raceDay;
     else if (c === "OPEN") d = raceDay - 2 + opens++;
     else if (c === "FTP") d = 1;
+    else if (c === "PU") d = 0;
     else if (isQ(c)) d = hasFtp ? 3 : 1;
     else if (isBE(c)) d = w.type === "race" ? 1 : used.be || (hasFtp && codes.some(isQ)) ? 6 : 3;
     else if (c === "S") d = thuTaken ? 5 : 3;
@@ -788,6 +789,10 @@ function renderProgress() {
   const longKm = Math.max(0, ...weeks.map((x) => x.long_km || 0));
   const longClimb = Math.max(0, ...weeks.map((x) => x.long_climb_m || 0));
   const raceDays = Math.max(0, dayNum(plan.race.date) - dayNum(isoDay(new Date())));
+  const tests = pushupTests();
+  const lastTest = tests[tests.length - 1];
+  const todayIso = isoDay(new Date());
+  const recent = breakCounts(addDays(todayIso, -27), todayIso);
 
   document.getElementById("main").replaceChildren(...[
     h("h1", { class: "page-title" }, "Progress"),
@@ -842,7 +847,149 @@ function renderProgress() {
         ["Why it shows progress", "It's the input, not the result: fitness comes from weeks stacked consistently, and gaps show up here first. The biggest-day bars show how close your longest rides get to what the race asks for."],
         ["What it doesn't say", "An hour of threshold and an hour of easy spinning count the same. This is the dose; the two charts above show whether it's working. It's the same idea as Strava's fitness score, without the black box."],
       ])),
+
+    h("section", { class: "metric" },
+      h("h2", { class: "block-title" }, "4 · Upper body"),
+      lastTest ? bigNumber(String(lastTest.reps), "push-ups", tests.length > 1 && signed(lastTest.reps - tests[0].reps, "since " + shortDate(tests[0].date)), `One max set · last test ${shortDate(lastTest.date)}`)
+        : h("p", { class: "empty" }, "No push-up test yet. Log one from the 4 p.m. break card on Today: one max set, once a month."),
+      lastTest && pushupChart(tests, W),
+      h("div", { class: "subrow" },
+        h("span", { class: "subrow-k" }, "4 p.m. breaks"),
+        h("span", { class: "subrow-v" }, String(recent.days)),
+        h("span", { class: "subrow-n" }, `last 4 weeks · ${recent.push} push-up, ${recent.plank} plank`)),
+      explain([
+        ["What", "The most clean push-ups you can do in one set, tested once a month, plus how often you joined the office break."],
+        ["How", "You log both on the Today tab. They're saved on this phone only, not in Strava, so the Monday review doesn't see them and clearing the browser's data erases them."],
+        ["Why it shows progress", "The breaks are the dose, the monthly test is the result. If the breaks keep coming and the number climbs, the office routine is working without any daily bookkeeping."],
+        ["What else moves it", "Depth and form: count only reps with the chest a fist's height off the floor and hips in line. A tired day costs a few reps; read the trend, not one test. It says nothing about the bike: it's robustness for long descents and posture, not power."],
+      ])),
   ].flat().filter(Boolean));
+}
+
+const BREAK_KEY = "gym:breaks";
+const PUSHUP_KEY = "gym:pushup-tests";
+const BREAK_TYPES = [["push", "Push-ups"], ["plank", "Plank"]];
+
+function readJson(key, fallback) {
+  try {
+    const v = JSON.parse(read(key));
+    return v == null ? fallback : v;
+  } catch {
+    return fallback;
+  }
+}
+
+function breakLog() {
+  const b = readJson(BREAK_KEY, {});
+  return b && typeof b === "object" && !Array.isArray(b) ? b : {};
+}
+
+function pushupTests() {
+  const t = readJson(PUSHUP_KEY, []);
+  if (!Array.isArray(t)) return [];
+  return t.filter((x) => x && typeof x.date === "string" && Number.isFinite(x.reps)).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function toggleBreak(type) {
+  const b = breakLog();
+  const day = isoDay(new Date());
+  const set = new Set(b[day] || []);
+  if (set.has(type)) set.delete(type);
+  else set.add(type);
+  if (set.size) b[day] = [...set];
+  else delete b[day];
+  save(BREAK_KEY, JSON.stringify(b));
+}
+
+function saveTest(reps) {
+  const today = isoDay(new Date());
+  const t = pushupTests().filter((x) => x.date !== today);
+  t.push({ date: today, reps });
+  save(PUSHUP_KEY, JSON.stringify(t));
+}
+
+function breakCounts(from, to) {
+  const b = breakLog();
+  const days = Object.keys(b).filter((d) => d >= from && d <= to && b[d].length);
+  const n = (type) => days.filter((d) => b[d].includes(type)).length;
+  return { days: days.length, push: n("push"), plank: n("plank") };
+}
+
+function breakGrid(todayIso) {
+  const b = breakLog();
+  const start = addDays(todayIso, -dayIndexOf(todayIso) - 21);
+  return h("div", { class: "brk-grid", role: "img", "aria-label": "Breaks over the last four weeks" },
+    Array.from({ length: 28 }, (_, i) => {
+      const d = addDays(start, i);
+      const t = b[d] || [];
+      const kind = t.length === 2 ? "both" : t[0] || "none";
+      return h("span", { class: `brk-cell brk-${kind}${d === todayIso ? " brk-today" : ""}${d > todayIso ? " brk-future" : ""}`, title: `${shortDate(d)}${t.length ? " · " + t.join(" + ") : ""}` });
+    }));
+}
+
+function testRow(todayIso, rerender) {
+  const tests = pushupTests();
+  const last = tests[tests.length - 1];
+  const due = !last || last.date.slice(0, 7) !== todayIso.slice(0, 7);
+  const input = h("input", { class: "brk-input", type: "number", inputmode: "numeric", min: "1", max: "300", placeholder: "reps", "aria-label": "Push-ups in one set" });
+  const form = h("form", { class: "brk-form", hidden: true, onsubmit: (e) => {
+    e.preventDefault();
+    const reps = Math.round(Number(input.value));
+    if (!Number.isFinite(reps) || reps < 1 || reps > 300) return;
+    saveTest(reps);
+    rerender();
+  } }, input, h("button", { class: "pill brk-save", type: "submit" }, "Save"));
+  const logBtn = h("button", { class: "brk-log", type: "button", onclick: () => {
+    form.hidden = !form.hidden;
+    if (!form.hidden) input.focus();
+  } }, last && last.date === todayIso ? "Fix today's" : "Log test");
+  return h("div", { class: "brk-test" },
+    h("div", { class: "subrow" },
+      h("span", { class: "subrow-k" }, "Push-up test"),
+      last && h("span", { class: "subrow-v" }, String(last.reps)),
+      h("span", { class: "subrow-n" }, due
+        ? h("span", { class: "brk-due" }, last ? `due · last ${shortDate(last.date)}` : "first one: one max set")
+        : `${shortDate(last.date)}${tests.length > 1 ? " · " + signed(last.reps - tests[0].reps, "").trim() : ""}`),
+      logBtn),
+    form);
+}
+
+function breakCard() {
+  const todayIso = isoDay(new Date());
+  const card = h("section", { class: "brk" });
+  const rerender = () => card.replaceWith(breakCard());
+  const done = new Set(breakLog()[todayIso] || []);
+  const month = breakCounts(`${todayIso.slice(0, 7)}-01`, todayIso);
+  card.append(
+    h("div", { class: "brk-head" },
+      h("span", { class: "tile-kicker" }, "4 p.m. break"),
+      h("span", { class: "brk-count" }, `${month.days} this month`)),
+    h("div", { class: "brk-buttons" }, BREAK_TYPES.map(([type, label]) =>
+      h("button", { class: `pill brk-btn brk-btn-${type}`, type: "button", "aria-pressed": done.has(type) ? "true" : "false",
+        onclick: () => { toggleBreak(type); rerender(); } }, done.has(type) ? `✓ ${label}` : label))),
+    breakGrid(todayIso),
+    h("div", { class: "legend" },
+      h("span", { class: "lg brk-lg-push" }, "Push-ups"), h("span", { class: "lg brk-lg-plank" }, "Plank"),
+      h("span", { class: "brk-note" }, "Saved on this phone")),
+    testRow(todayIso, rerender));
+  return card;
+}
+
+function pushupChart(all, w) {
+  const tests = all.filter((t) => t.date >= plan.weeks[0].start && t.date <= plan.race.date);
+  if (!tests.length) return null;
+  const hgt = 120;
+  const X = timeAxis(w);
+  const reps = tests.map((t) => t.reps);
+  const lo = Math.max(0, Math.floor((Math.min(...reps) - 5) / 5) * 5);
+  const hi = Math.ceil((Math.max(...reps) + 5) / 5) * 5;
+  const Y = (v) => hgt - 18 - ((v - lo) / (hi - lo)) * (hgt - 30);
+  const kids = [monthGrid(X, w, hgt)];
+  if (tests.length > 1) kids.push(sv("path", { class: "ch-line", d: "M" + tests.map((t) => `${X(t.date).toFixed(1)},${Y(t.reps).toFixed(1)}`).join(" L") }));
+  tests.forEach((t) => kids.push(
+    sv("circle", { class: "ch-dot", cx: X(t.date), cy: Y(t.reps), r: 4.5 }),
+    sv("text", { class: "ch-val", x: X(t.date) + 7, y: Y(t.reps) + 14 }, String(t.reps))));
+  return svgBox(w, hgt, `Push-up tests: ${reps.join(", ")}`, kids);
 }
 
 function miniStat(k, v, d) {
@@ -878,6 +1025,7 @@ function renderToday() {
         : h("div", { class: "rest" },
             h("span", { class: "rest-name" }, inWeek ? "Nothing planned today" : w.focus),
             next && h("span", { class: "rest-next" }, `Next: ${plan.sessions[next.item.s].name} · ${DAY_LABEL[next.day]}`))),
+    breakCard(),
     h("section", { class: "block" },
       h("h2", { class: "block-title" }, `This week · ${w.hours}`),
       h("div", { class: "strip" }, DAY_LABEL.map((lab, d) => {

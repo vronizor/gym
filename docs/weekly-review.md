@@ -41,10 +41,10 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
 
 The trainer workouts live in Vincent's COROS library, named with the session code first ("T1 Threshold 2×15", "B1 Torque 5×6", "C1 Tempo 90′", "E Easy spin"). They use %FTP targets, which the COROS connector can't read or edit: never create, copy or update them, only schedule them.
 
-- `queryWorkoutLibrary` (cycling, custom), match each trainer session of the coming week by its code prefix, then `scheduleWorkout` on its day. Only T, AT, B, C, E and OPEN sessions; never FTP (built into the Dura), S, O, L, RECON or RACE.
+- `queryWorkoutLibrary` (cycling, custom), match each trainer session of the coming week by its code prefix, then `scheduleWorkout` on its day. Only T, AT, B, C, E and OPEN sessions; never FTP (built into the Dura), PU, S, O, L, RECON or RACE.
 - Vincent trains Tuesday and Thursday midday (60′ ideal, 90′ max) and one weekend day, sometimes both (rule R15). Never put a session on Monday, Wednesday or Friday unless the week's items already say so.
 - Default days: quality session (T/AT) Tuesday, torque (B) or easy spin (E) Thursday, long tempo (C) Saturday. A second B/E in the same week goes on Sunday. In a week with an FTP test, the test takes Tuesday, the quality session Thursday, and any B/E Sunday.
-- Days for sessions that aren't scheduled (only for their `day` field): FTP Tuesday, S Thursday when the week has no B/E and no quality session on Thursday, otherwise Saturday (after the C ride), L and O Saturday (O on Sunday when the week also has L), RECON Saturday. In race week: RACE on race day, E on Tuesday, the two OPEN sessions on the two days before the race.
+- Days for sessions that aren't scheduled (only for their `day` field): PU Monday (it happens at the office break, any day), FTP Tuesday, S Thursday when the week has no B/E and no quality session on Thursday, otherwise Saturday (after the C ride), L and O Saturday (O on Sunday when the week also has L), RECON Saturday. In race week: RACE on race day, E on Tuesday, the two OPEN sessions on the two days before the race.
 - `queryTrainingSchedule` for the coming week first: if a session is already there (scheduled by hand or by an earlier run), leave it. Scheduled workouts can't be moved or removed through the connector, so schedule only once the week's adjustments are final, and only the coming week.
 - If a session's code isn't in the library yet (later workouts get built as they come up), don't schedule it: add a `changes` line to the report saying "Build <code> <name> in COROS before <day>", so it shows on the plan page.
 
@@ -97,6 +97,7 @@ Example: "Pros have soigneurs. You have a bottle warmer and a 2×20. Same energy
 - If Strava can't be read, add a report with `status` omitted, a summary saying the review couldn't run, change nothing else, and still commit with `[release]` and push.
 - Keep the tone flat and useful. No cheerleading, no guilt.
 - Don't touch `routines.json` or app files.
+- PU (the monthly push-up test, rule R16) is logged on Vincent's phone, not in Strava. Never count it, judge it, move it or drop it, and don't mention it in reports.
 
 ## Validate
 

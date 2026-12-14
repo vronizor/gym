@@ -1,6 +1,6 @@
 # tally
 
-Gym routine reference for the phone: routines with exercise how-tos, installable, works offline, with light, dark, and auto themes. Static files served by nginx on joan-pi, reachable on the tailnet only.
+Training hub for the phone: today's session, the MB Race plan, progress, routines with exercise how-tos and a race calendar. Installable, works offline, with light, dark, and auto themes. Static files served by nginx on joan-pi, reachable on the tailnet only.
 
 ## Layout
 
@@ -60,6 +60,10 @@ Everything lives in `public/routines.json`.
 - Tags: `ski`, `posture`, `cycling`.
 
 Bump `updated` when content changes. Bump `VERSION` in `sw.js` when you change app files (not needed for routine edits).
+
+## 4 p.m. break
+
+The Today tab has a ticker for the office break: tap Push-ups or Plank to mark today, tap again to undo. Below it, the last four weeks and the monthly push-up test (one max set). Both live in the phone's localStorage only (`gym:breaks`, `gym:pushup-tests`), feed the Upper body card on Progress, and are lost if the browser's site data is cleared.
 
 ## Training plan
 
