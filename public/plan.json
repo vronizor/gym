@@ -9,14 +9,14 @@
   "profile": "Climbs: km 4–16 ~650 m · km 19–23 ~400 m at ~10% · km 30–33 ~330 m at ~11% · km 43–57 ~1,000 m, the decisive one · then ~800 m down in ~5 km"
  },
  "ftp": {
-  "watts": 283,
-  "source": "Early 2025, gym trainer test (set in Strava between mid-January and mid-March 2025). Different power meter and protocol from the Kickr and the COROS test.",
-  "tested": null
+  "watts": 284,
+  "source": "Kickr ramp test on 15 Dec 2026: 75% of the last full minute (379 W). Max HR 193.",
+  "tested": "2026-12-15"
  },
  "metrics": {
   "benchmark": {
-   "watts": null,
-   "set": null,
+   "watts": 170,
+   "set": "2026-12-15",
    "how": "The first 25′ of every long tempo (C) session, ERG locked at a fixed wattage. Benchmark HR is the average over minutes 10–25; lower means fitter. Drift compares HR in the first and last tempo blocks of the same session. The wattage is 60% of the first Kickr FTP, rounded to 5 W, and never changes afterwards.",
    "points": []
   },
@@ -27,6 +27,13 @@
     "watts": 283,
     "comparable": false,
     "note": "gym trainer, other power meter and protocol"
+   },
+   {
+    "date": "2026-12-15",
+    "watts": 284,
+    "label": "Kickr ramp",
+    "comparable": true,
+    "note": "ramp test, 1′ steps of +20 W; last full minute 379 W"
    }
   ],
   "pushup_tests": [],
@@ -193,20 +200,20 @@
    "kind": "endurance",
    "where": "Trainer",
    "dur": "45′",
-   "coros": "“Q Qualifying ride” (library, FTP zones), scheduled on its day",
+   "coros": "“Q Qualifying ride” (library, fixed watts), scheduled on its day",
    "steps": [
     [
      "10′",
-     "Zone 2"
+     "150 W"
     ],
     [
      "30′",
-     "Zone 3",
-     "one unbroken block, no pauses or surges; HR should settle at 140+"
+     "215 W",
+     "75% of FTP, one unbroken block, no pauses or surges; HR should settle well above 140"
     ],
     [
      "5′",
-     "Zone 1"
+     "120 W"
     ]
    ],
    "notes": [
