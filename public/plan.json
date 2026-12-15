@@ -159,6 +159,61 @@
     "Check the new FTP shows on the Dura afterwards; every target in this plan is %FTP."
    ]
   },
+  "RAMP": {
+   "min": 35,
+   "name": "Ramp test",
+   "kind": "test",
+   "where": "Trainer",
+   "dur": "30–40′",
+   "coros": "Standalone workout “Ramp test (FTP)”, fixed watts, scheduled on its day",
+   "steps": [
+    [
+     "10′",
+     "120 W"
+    ],
+    [
+     "1′ steps",
+     "+20 W each",
+     "from 140 W until you can't hold it; cadence ~90"
+    ],
+    [
+     "",
+     "stop",
+     "pause with the dial and save; lap only skips to the next, harder step"
+    ]
+   ],
+   "notes": [
+    "FTP = 75% of the last full minute completed. Set it on the Dura the same evening.",
+    "Used because the Dura's guided test stays locked until a qualifying ride (Q)."
+   ]
+  },
+  "Q": {
+   "min": 45,
+   "name": "Qualifying ride",
+   "kind": "endurance",
+   "where": "Trainer",
+   "dur": "45′",
+   "coros": "“Q Qualifying ride” (library, FTP zones), scheduled on its day",
+   "steps": [
+    [
+     "10′",
+     "Zone 2"
+    ],
+    [
+     "30′",
+     "Zone 3",
+     "one unbroken block, no pauses or surges; HR should settle at 140+"
+    ],
+    [
+     "5′",
+     "Zone 1"
+    ]
+   ],
+   "notes": [
+    "Unlocks the Dura's guided FTP test: COROS needs 20′+ of steady riding with power and HR averaging at least 60% of HR reserve (~135 bpm). Easy spins never count.",
+    "HR strap on. Afterwards a cycling FTP should appear in EvoLab in the COROS app."
+   ]
+  },
   "PU": {
    "min": 5,
    "name": "Push-up test",
@@ -712,7 +767,7 @@
    "start": "2026-12-14",
    "phase": "Pre-season",
    "type": "flex",
-   "focus": "FTP test",
+   "focus": "FTP ramp test",
    "hours": "1.5–2 h",
    "sessions": [
     {
@@ -722,8 +777,9 @@
      "day": "mon"
     },
     {
-     "s": "FTP",
-     "day": "tue"
+     "s": "RAMP",
+     "day": "tue",
+     "note": "the Dura's guided test is locked until a qualifying ride"
     },
     {
      "s": "S",
@@ -736,8 +792,8 @@
     "First threshold (T1) starts the week of 4 Jan."
    ],
    "adjusted": {
-    "date": "2026-12-13",
-    "reason": "Vincent's call within his Mon–Wed slots (R15): FTP test on Tuesday after two nights alone, easy spin Monday, T1 dropped because Wednesday is short; T1 starts on 4 Jan as planned."
+    "date": "2026-12-15",
+    "reason": "The Dura's guided FTP test needs a qualifying ride first (steady 20′+ with power and HR): replaced by a ramp test in fixed watts so the test still happens today."
    },
    "quote": "Two quiet nights, a freshly calibrated Kickr, no headwind to blame. Tuesday gets the honest number; January gets to use it."
   },
@@ -791,10 +847,13 @@
    "hours": "≈4 h",
    "sessions": [
     {
-     "s": "T1"
+     "s": "T1",
+     "day": "tue"
     },
     {
-     "s": "B1"
+     "s": "Q",
+     "day": "thu",
+     "note": "unlocks the Dura's guided test for a later retest"
     },
     {
      "s": "C1"
@@ -808,7 +867,11 @@
     }
    ],
    "notes": [],
-   "n": 1
+   "n": 1,
+   "adjusted": {
+    "date": "2026-12-15",
+    "reason": "Vincent's call: a qualifying ride to unlock the Dura's guided FTP test takes Thursday; B1 drops this week (R1: torque is low priority) and starts the week after."
+   }
   },
   {
    "start": "2027-01-11",
