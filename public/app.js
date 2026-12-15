@@ -938,7 +938,8 @@ function testRow(todayIso, rerender) {
     if (!Number.isFinite(reps) || reps < 1 || reps > 300) return;
     saveTest(reps);
     rerender();
-  } }, input, h("button", { class: "pill brk-save", type: "submit" }, "Save"));
+  } }, h("p", { class: "brk-how" }, "Fresh, after 3′ of arm circles and 5 easy push-ups. One set: chest to a fist's height off the floor, arms locked out, hips in line. Stop at the first rep that breaks form. Same standard every month."),
+    h("div", { class: "brk-form-row" }, input, h("button", { class: "pill brk-save", type: "submit" }, "Save")));
   const logBtn = h("button", { class: "brk-log", type: "button", onclick: () => {
     form.hidden = !form.hidden;
     if (!form.hidden) input.focus();
