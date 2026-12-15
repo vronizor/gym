@@ -32,3 +32,7 @@ Vincent's training hub for his phone: five tabs in a bottom bar, Today (`#today`
 - Vincent's philosophy: one focus race a year, prepared seriously (`focus: true`, at most one per year); everything else is for fun, and back-to-back weekends are fine. The page only adds small grey notes: same weekend as a planned/registered/maybe race, and planned races in the 14 days before the focus race. Keep it discreet: no warnings, no red.
 - When he names a race, add the event and look up the date and distances on the web; never invent a URL (use `null`). It's a catalogue for seeing roughly when each race happens: when a year's date isn't announced, estimate it from past editions (same weekday, same weekend of the month) and set `approx: true` rather than leaving the year empty. Confirmed dates replace estimates: drop `approx`. Never change a `status` he didn't ask to change.
 - Bump `updated` in `races.json` on any change. Validate: `node -e "const r=require('./public/races.json');const F=['marathon','ultra','self-supported','endurance','stage','gran-fondo'];for(const e of r.events){if(!F.includes(e.format))throw e.id;for(const d of Object.values(e.editions))if(!['idea','maybe','planned','registered','done','skipped'].includes(d.status))throw e.id}"`
+
+## Parked ideas
+
+- `docs/ideas.md` lists ideas Vincent considered and put on hold (e.g. climbing-rate metrics). Read it before proposing something similar; build from it only when he asks.
