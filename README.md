@@ -63,7 +63,7 @@ Bump `updated` when content changes. Bump `VERSION` in `sw.js` when you change a
 
 ## 4 p.m. break
 
-The Today tab has a ticker for the office break: tap Push-ups or Plank to mark today, tap again to undo. Below it, the last four weeks and the monthly push-up test (one max set). Both live in the phone's localStorage only (`gym:breaks`, `gym:pushup-tests`), feed the Upper body card on Progress, and are lost if the browser's site data is cleared.
+The Today tab has a ticker for the office break: tap Push-ups or Plank to mark today, tap again to undo. Below it, the last four weeks. The ticker lives in the phone's localStorage only (`gym:breaks`) and is lost if the browser's site data is cleared. The monthly push-up test goes on Strava as a private Workout titled "Push-up test <reps>"; the Monday review stores it in `plan.json` and the Upper body card on Progress charts it.
 
 ## Training plan
 

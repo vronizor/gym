@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "race": {
   "name": "MB Race 70 km",
   "date": "2027-07-03",
@@ -29,6 +29,7 @@
     "note": "gym trainer, other power meter and protocol"
    }
   ],
+  "pushup_tests": [],
   "weeks": [
    {
     "week": "2026-11-30",
@@ -109,7 +110,7 @@
   },
   {
    "id": "R16",
-   "text": "A push-up test (PU) sits in the first full week of each month from January to June, never in taper or race week. It's logged on the phone, not in Strava: the review never judges, moves or drops it."
+   "text": "A push-up test (PU) sits in the first full week of each month from January to June, never in taper or race week. Vincent logs it as a private Strava Workout titled \"Push-up test <reps>\"; the review records it in metrics.pushup_tests, never counts it as a session, and never judges, moves or drops it."
   }
  ],
  "sessions": {
@@ -178,7 +179,7 @@
    ],
    "notes": [
     "Do it fresh, instead of the first set of a push-up day at the 4 p.m. break, any day this week.",
-    "Log the number on the Today tab: it stays on your phone and feeds the Progress tab.",
+    "Log it on Strava as a manual activity: sport Workout, visibility Only You, title \"Push-up test 36\" (your number). The Monday review adds it to Progress.",
     "Same standard every month (depth, no sagging hips), or the trend means nothing."
    ]
   },

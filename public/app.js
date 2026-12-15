@@ -851,7 +851,7 @@ function renderProgress() {
     h("section", { class: "metric" },
       h("h2", { class: "block-title" }, "4 · Upper body"),
       lastTest ? bigNumber(String(lastTest.reps), "push-ups", tests.length > 1 && signed(lastTest.reps - tests[0].reps, "since " + shortDate(tests[0].date)), `One max set · last test ${shortDate(lastTest.date)}`)
-        : h("p", { class: "empty" }, "No push-up test yet. Log one from the 4 p.m. break card on Today: one max set, once a month."),
+        : h("p", { class: "empty" }, "No push-up test yet. The first one is in the first week of January: log it on Strava as a private Workout titled \"Push-up test\" plus your number."),
       lastTest && pushupChart(tests, W),
       h("div", { class: "subrow" },
         h("span", { class: "subrow-k" }, "4 p.m. breaks"),
@@ -859,7 +859,7 @@ function renderProgress() {
         h("span", { class: "subrow-n" }, `last 4 weeks · ${recent.push} push-up, ${recent.plank} plank`)),
       explain([
         ["What", "The most clean push-ups you can do in one set, tested once a month, plus how often you joined the office break."],
-        ["How", "You log both on the Today tab. They're saved on this phone only, not in Strava, so the Monday review doesn't see them and clearing the browser's data erases them."],
+        ["How", "The test goes on Strava as a private Workout titled \"Push-up test\" and your number; the Monday review stores it with the plan. The break count comes from the ticker on Today, which lives on this phone only."],
         ["Why it shows progress", "The breaks are the dose, the monthly test is the result. If the breaks keep coming and the number climbs, the office routine is working without any daily bookkeeping."],
         ["What else moves it", "Depth and form: count only reps with the chest a fist's height off the floor and hips in line. A tired day costs a few reps; read the trend, not one test. It says nothing about the bike: it's robustness for long descents and posture, not power."],
       ])),
@@ -867,7 +867,6 @@ function renderProgress() {
 }
 
 const BREAK_KEY = "gym:breaks";
-const PUSHUP_KEY = "gym:pushup-tests";
 const BREAK_TYPES = [["push", "Push-ups"], ["plank", "Plank"]];
 
 function readJson(key, fallback) {
@@ -885,8 +884,7 @@ function breakLog() {
 }
 
 function pushupTests() {
-  const t = readJson(PUSHUP_KEY, []);
-  if (!Array.isArray(t)) return [];
+  const t = (plan && plan.metrics && plan.metrics.pushup_tests) || [];
   return t.filter((x) => x && typeof x.date === "string" && Number.isFinite(x.reps)).sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -899,13 +897,6 @@ function toggleBreak(type) {
   if (set.size) b[day] = [...set];
   else delete b[day];
   save(BREAK_KEY, JSON.stringify(b));
-}
-
-function saveTest(reps) {
-  const today = isoDay(new Date());
-  const t = pushupTests().filter((x) => x.date !== today);
-  t.push({ date: today, reps });
-  save(PUSHUP_KEY, JSON.stringify(t));
 }
 
 function breakCounts(from, to) {
@@ -927,32 +918,31 @@ function breakGrid(todayIso) {
     }));
 }
 
-function testRow(todayIso, rerender) {
+function testWeek(todayIso) {
+  const wk = plan && plan.weeks.find((w) => w.start <= todayIso && todayIso <= addDays(w.start, 6));
+  return !!(wk && wk.sessions.some((i) => i.s === "PU"));
+}
+
+function testRow(todayIso) {
   const tests = pushupTests();
   const last = tests[tests.length - 1];
-  const due = !last || last.date.slice(0, 7) !== todayIso.slice(0, 7);
-  const input = h("input", { class: "brk-input", type: "number", inputmode: "numeric", min: "1", max: "300", placeholder: "reps", "aria-label": "Push-ups in one set" });
-  const form = h("form", { class: "brk-form", hidden: true, onsubmit: (e) => {
-    e.preventDefault();
-    const reps = Math.round(Number(input.value));
-    if (!Number.isFinite(reps) || reps < 1 || reps > 300) return;
-    saveTest(reps);
-    rerender();
-  } }, h("p", { class: "brk-how" }, "Fresh, after 3′ of arm circles and 5 easy push-ups. One set: chest to a fist's height off the floor, arms locked out, hips in line. Stop at the first rep that breaks form. Same standard every month."),
-    h("div", { class: "brk-form-row" }, input, h("button", { class: "pill brk-save", type: "submit" }, "Save")));
-  const logBtn = h("button", { class: "brk-log", type: "button", onclick: () => {
-    form.hidden = !form.hidden;
-    if (!form.hidden) input.focus();
-  } }, last && last.date === todayIso ? "Fix today's" : "Log test");
+  const due = testWeek(todayIso) && !(last && last.date >= addDays(todayIso, -dayIndexOf(todayIso)));
+  const how = h("div", { class: "brk-how", hidden: true },
+    h("p", {}, "Fresh, after 3′ of arm circles and 5 easy push-ups. One set: chest to a fist's height off the floor, arms locked out, hips in line. Stop at the first rep that breaks form. Same standard every month."),
+    h("p", {}, "Log it on Strava: manual activity, sport Workout, visibility Only You, title \"Push-up test 36\" with your number. It shows here after the Monday review."));
+  const toggle = h("button", { class: "brk-log", type: "button", "aria-expanded": "false", onclick: () => {
+    how.hidden = !how.hidden;
+    toggle.setAttribute("aria-expanded", String(!how.hidden));
+  } }, "How");
   return h("div", { class: "brk-test" },
     h("div", { class: "subrow" },
       h("span", { class: "subrow-k" }, "Push-up test"),
       last && h("span", { class: "subrow-v" }, String(last.reps)),
       h("span", { class: "subrow-n" }, due
-        ? h("span", { class: "brk-due" }, last ? `due · last ${shortDate(last.date)}` : "first one: one max set")
-        : `${shortDate(last.date)}${tests.length > 1 ? " · " + signed(last.reps - tests[0].reps, "").trim() : ""}`),
-      logBtn),
-    form);
+        ? h("span", { class: "brk-due" }, "due this week")
+        : last ? `${shortDate(last.date)}${tests.length > 1 ? " · " + signed(last.reps - tests[0].reps, "").trim() : ""}` : "first one in January"),
+      toggle),
+    how);
 }
 
 function breakCard() {
@@ -972,7 +962,7 @@ function breakCard() {
     h("div", { class: "legend" },
       h("span", { class: "lg brk-lg-push" }, "Push-ups"), h("span", { class: "lg brk-lg-plank" }, "Plank"),
       h("span", { class: "brk-note" }, "Saved on this phone")),
-    testRow(todayIso, rerender));
+    testRow(todayIso));
   return card;
 }
 

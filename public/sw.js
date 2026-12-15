@@ -1,4 +1,4 @@
-const VERSION = "gym-v18";
+const VERSION = "gym-v19";
 const SHELL = [
   "./", "index.html", "app.js", "style.css", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png", "routines.json", "plan.json", "races.json",

@@ -13,11 +13,12 @@ Runs every Monday early morning as a scheduled task. It reads Vincent's Strava, 
 ## Steps
 
 1. Find the reviewed week (the one whose `start` is last Monday) and the coming week (today's Monday).
-2. Match activities to planned sessions. Trainer rides (`is_trainer`, VirtualRide, or no GPS) are T/AT/B/C/E by duration and structure; outdoor rides follow rule R8. Strength or workout activities count as S.
+2. Match activities to planned sessions. Trainer rides (`is_trainer`, VirtualRide, or no GPS) are T/AT/B/C/E by duration and structure; outdoor rides follow rule R8. Strength or workout activities count as S, except a push-up test (step 6).
 3. Classify the week with R3: `done`, `partial` or `missed`.
 4. Check the quality session against R4 with the COROS lap data (target watts = %FTP × the FTP shown on the Dura; if that FTP isn't known, compare laps with each other and with the plan's watts on the page). If no power data exists, say so and don't apply R4.
 5. Apply the rules to the coming week, and only the coming week. Later weeks change only through R5, R6 or R13, which shift whole weeks. Respect R10, R11 and the never-move rule for taper and race week.
 6. If a new FTP shows up (a Strava ride named or described as an FTP test with a result, or Vincent wrote the number), set `ftp.watts` and `ftp.tested`, and add the test to `metrics.ftp_tests`.
+   If a Strava activity in the reviewed week is titled "Push-up test <number>" (any sport, usually a private Workout), add `{"date": "<its local date>", "reps": <number>}` to `metrics.pushup_tests`, kept in date order, unless that date is already there. Take the number from the title only; if there is none, skip it. It is not a training session: leave it out of S, hours and R3.
    Then update the rest of `metrics` for the reviewed week (see "Progress metrics" below).
 7. Write the report into `reports[]`:
    ```json
@@ -97,10 +98,10 @@ Example: "Pros have soigneurs. You have a bottle warmer and a 2×20. Same energy
 - If Strava can't be read, add a report with `status` omitted, a summary saying the review couldn't run, change nothing else, and still commit with `[release]` and push.
 - Keep the tone flat and useful. No cheerleading, no guilt.
 - Don't touch `routines.json` or app files.
-- PU (the monthly push-up test, rule R16) is logged on Vincent's phone, not in Strava. Never count it, judge it, move it or drop it, and don't mention it in reports.
+- PU (the monthly push-up test, rule R16) comes in as a private Strava Workout titled "Push-up test <reps>". Record it in `metrics.pushup_tests` (step 6) and nowhere else: never count it as a session, judge it, move it or drop it, and don't mention it in reports.
 
 ## Validate
 
 ```sh
-node -e "const p=require('./public/plan.json'),D=['mon','tue','wed','thu','fri','sat','sun'],m=p.metrics;for(const w of p.weeks)for(const i of w.sessions){if(!p.sessions[i.s])throw i.s;if(i.day&&!D.includes(i.day))throw i.day}for(const r of p.reports)if(!p.weeks.find(w=>w.start===r.week))throw r.week;for(const x of m.weeks)if(!p.weeks.find(w=>w.start===x.week)||typeof x.hours!=='number')throw x.week;let t='';for(const b of m.benchmark.points){if(b.date<t||typeof b.hr!=='number'||b.watts!==m.benchmark.watts)throw b.date;t=b.date}for(const f of m.ftp_tests)if(typeof f.watts!=='number')throw f.date"
+node -e "const p=require('./public/plan.json'),D=['mon','tue','wed','thu','fri','sat','sun'],m=p.metrics;for(const w of p.weeks)for(const i of w.sessions){if(!p.sessions[i.s])throw i.s;if(i.day&&!D.includes(i.day))throw i.day}for(const r of p.reports)if(!p.weeks.find(w=>w.start===r.week))throw r.week;for(const x of m.weeks)if(!p.weeks.find(w=>w.start===x.week)||typeof x.hours!=='number')throw x.week;let t='';for(const b of m.benchmark.points){if(b.date<t||typeof b.hr!=='number'||b.watts!==m.benchmark.watts)throw b.date;t=b.date}for(const f of m.ftp_tests)if(typeof f.watts!=='number')throw f.date;let u='';for(const x of m.pushup_tests){if(!/^\d{4}-\d\d-\d\d$/.test(x.date)||x.date<=u||!Number.isInteger(x.reps))throw x.date;u=x.date}"
 ```

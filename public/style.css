@@ -721,9 +721,6 @@ body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .brk-test .subrow { align-items: center; }
 .brk-due { color: var(--h-orange); font-weight: 800; }
 .brk-log { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: transparent; color: var(--num); font: 800 12px "JetBrains Mono", ui-monospace, monospace; cursor: pointer; white-space: nowrap; }
-.brk-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.brk-form-row { display: flex; gap: 8px; }
-.brk-how { margin: 0; font-size: 14px; line-height: 1.45; color: var(--body); }
-.brk-form[hidden] { display: none; }
-.brk-input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 800 16px "JetBrains Mono", ui-monospace, monospace; }
-.brk-save { background: var(--led); border-color: var(--led); color: var(--led-ink); }
+.brk-how { display: grid; gap: 8px; margin-top: 10px; }
+.brk-how[hidden] { display: none; }
+.brk-how p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--body); }
